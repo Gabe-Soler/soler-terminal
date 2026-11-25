@@ -45,6 +45,10 @@ final class AgentLiveDiffModel: ObservableObject {
     @Published private(set) var addedCount = 0
     @Published private(set) var removedCount = 0
     @Published private(set) var notice: String?
+    /// Added, modified or deleted relative to the last commit.
+    @Published private(set) var changeKind: AgentChangeKind = .modified
+    /// When an agent last edited the file; orders the follow-agent changes list.
+    @Published var lastEditAt = Date()
 
     /// Per-line reveal delay, shortened for big edits so a burst takes ≲1.2s.
     static let revealStep: Duration = .milliseconds(28)
@@ -93,20 +97,28 @@ final class AgentLiveDiffModel: ObservableObject {
         let previous = rows
         let firstId = nextId
         updateTask = Task { [weak self] in
-            let result = await Task.detached(priority: .userInitiated) { () -> (baseline: [String], update: LiveDiffRows.Update?, notice: String?) in
+            let result = await Task.detached(priority: .userInitiated) { () -> (baseline: [String], update: LiveDiffRows.Update?, notice: String?, kind: AgentChangeKind) in
                 let base = knownBaseline ?? Self.baselineLines(of: path, source: source)
+                let exists: Bool
+                if case .workingTree = source {
+                    exists = FileManager.default.fileExists(atPath: path)
+                } else {
+                    exists = true
+                }
+                let kind = AgentChangeList.kind(baselineIsEmpty: base.isEmpty, fileExists: exists)
                 guard let current = Self.currentLines(of: path, source: source) else {
-                    return (base, nil, String(localized: "liveDiff.notice.unreadable", defaultValue: "This file can't be shown as text."))
+                    return (base, nil, String(localized: "liveDiff.notice.unreadable", defaultValue: "This file can't be shown as text."), kind)
                 }
                 guard base.count <= LiveDiffRows.maximumLines, current.count <= LiveDiffRows.maximumLines else {
-                    return (base, nil, String(localized: "liveDiff.notice.tooLarge", defaultValue: "This file is too large for a live diff."))
+                    return (base, nil, String(localized: "liveDiff.notice.tooLarge", defaultValue: "This file is too large for a live diff."), kind)
                 }
-                return (base, LiveDiffRows.update(previous: previous, nextId: firstId, baseline: base, current: current), nil)
+                return (base, LiveDiffRows.update(previous: previous, nextId: firstId, baseline: base, current: current), nil, kind)
             }.value
             guard let self, !Task.isCancelled else { return }
             self.updateTask = nil
             self.baseline = result.baseline
             self.notice = result.notice
+            if self.changeKind != result.kind { self.changeKind = result.kind }
             if let update = result.update { self.apply(update) }
             if self.needsAnotherUpdate {
                 self.needsAnotherUpdate = false

@@ -65,11 +65,10 @@ final class ExplorerColumnState {
         }
     }
 
-    /// The stacked live-diff panes each workspace shows followed files in.
-    @ObservationIgnored var followPanesByWorkspace: [UUID: [PaneID]] = [:]
-    /// Edits waiting to be shown, one entry per file, oldest first.
-    @ObservationIgnored var followPending: [ExplorerFollowAgent.Pending] = []
-    @ObservationIgnored var followTask: Task<Void, Never>?
+    /// Each workspace's follow-agent list of changed files (ExplorerFollowAgent).
+    @ObservationIgnored var followChangesByWorkspace: [UUID: AgentChangesModel] = [:]
+    /// The panel showing each workspace's Changes tab.
+    @ObservationIgnored var followChangesPanelIdByWorkspace: [UUID: UUID] = [:]
 
     /// Whether the person wants the column shown.
     var isVisible: Bool {

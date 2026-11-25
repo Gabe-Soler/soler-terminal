@@ -1262,6 +1262,9 @@ final class FilePreviewPanel: Panel, ObservableObject, FilePreviewTextEditingPan
     /// GMUX follow-agent mode: when set, the panel shows a live diff of the
     /// agent's edits instead of the editor (Sources/ExplorerColumn/LiveDiff).
     @Published var agentLiveDiff: AgentLiveDiffModel?
+    /// GMUX follow-agent mode: when set, the panel is the workspace's single
+    /// "Changes" tab listing every file the agent edited (AgentChangesView).
+    @Published private(set) var agentChanges: AgentChangesModel?
     let previewRevisionState = FilePreviewRevision()
     private let textContentRevisionState = FilePreviewRevision()
 
@@ -1355,6 +1358,16 @@ final class FilePreviewPanel: Panel, ObservableObject, FilePreviewTextEditingPan
 
     func focus() {
         _ = restoreFocusIntent(preferredFocusIntentForActivation())
+    }
+
+    /// Turns this panel into the follow-agent "Changes" tab.
+    func showAgentChanges(_ model: AgentChangesModel) {
+        agentLiveDiff?.stop()
+        agentLiveDiff = nil
+        agentChanges = model
+        displayTitle = String(localized: "agentChanges.title", defaultValue: "Changes")
+        displayIcon = "plusminus"
+        publishTabMetadataUpdate()
     }
 
     func unfocus() {
@@ -1780,7 +1793,9 @@ struct FilePreviewPanelView: View {
             filePath: panel.filePath,
             foregroundColor: themeForegroundColor
         ) {
-            if panel.agentLiveDiff != nil {
+            if panel.agentChanges != nil {
+                EmptyView()
+            } else if panel.agentLiveDiff != nil {
                 PanelHeaderIconButton(
                     systemName: "doc.text",
                     label: String(localized: "liveDiff.showFile", defaultValue: "Show File"),
@@ -1818,7 +1833,13 @@ struct FilePreviewPanelView: View {
 
     @ViewBuilder
     private func content(previewRevision: Int) -> some View {
-        if let liveDiff = panel.agentLiveDiff {
+        if let changes = panel.agentChanges {
+            AgentChangesView(
+                model: changes,
+                foregroundColor: themeForegroundColor,
+                backgroundColor: contentBackgroundColor
+            )
+        } else if let liveDiff = panel.agentLiveDiff {
             AgentLiveDiffView(
                 model: liveDiff,
                 foregroundColor: themeForegroundColor,

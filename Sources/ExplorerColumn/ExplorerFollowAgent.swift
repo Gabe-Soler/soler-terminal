@@ -1,25 +1,13 @@
 import Bonsplit
 import Foundation
 
-/// Follow-agent mode: every file an agent edits opens as a live diff (red
-/// removals, green additions, animated line by line) in panes beside the
-/// agent's terminal. Up to ``maximumStackedPanes`` files are visible at once,
-/// stacked; further files open as tabs. Keyboard focus never moves, so typing
-/// to the agent is never interrupted.
+/// Follow-agent mode: every file an agent adds, edits or deletes is listed in
+/// one "Changes" tab beside the agent's terminal, with +/- counts and a live,
+/// collapsible diff per file. One tab per workspace, however many files the
+/// agent touches. Keyboard focus never moves, so typing to the agent is never
+/// interrupted.
 @MainActor
 enum ExplorerFollowAgent {
-    struct Pending {
-        let path: String
-        let agent: String
-        let agentPanelId: UUID?
-        weak var workspace: Workspace?
-    }
-
-    static let maximumStackedPanes = 3
-    /// A file an agent is about to create may not exist yet (PreToolUse fires first).
-    static let creationWait: Duration = .milliseconds(250)
-    static let creationAttempts = 8
-
     static func enqueue(
         path: String,
         agent: String,
@@ -28,86 +16,61 @@ enum ExplorerFollowAgent {
         state: ExplorerColumnState
     ) {
         guard state.followAgent, state.isVisible else { return }
-        // A file already showing live updates itself from disk; nothing to open.
-        if liveDiffPanel(for: path, in: workspace) != nil { return }
-        guard !state.followPending.contains(where: { $0.path == path }) else { return }
-        state.followPending.append(Pending(path: path, agent: agent, agentPanelId: agentPanelId, workspace: workspace))
-        guard state.followTask == nil else { return }
-        state.followTask = Task { @MainActor [weak state] in
-            while let state, !state.followPending.isEmpty {
-                let pending = state.followPending.removeFirst()
-                await show(pending, state: state)
-            }
-            state?.followTask = nil
-        }
-    }
-
-    private static func show(_ pending: Pending, state: ExplorerColumnState) async {
-        guard let workspace = pending.workspace else { return }
-        // Wait briefly for a file the agent is creating; the diff also handles
-        // a missing file, but a new pane for a path never written is noise.
-        var attempts = 0
-        while !FileManager.default.fileExists(atPath: pending.path), attempts < creationAttempts {
-            attempts += 1
-            try? await Task.sleep(for: creationWait)
-        }
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: pending.path, isDirectory: &isDirectory),
-              !isDirectory.boolValue,
-              // Only the workspace the person is looking at; never switch views.
-              workspace.owningTabManager?.selectedTabId == workspace.id,
-              state.followAgent,
-              liveDiffPanel(for: pending.path, in: workspace) == nil else { return }
+        if FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue { return }
 
-        guard let panel = openPanel(for: pending, in: workspace, state: state) else { return }
-        panel.agentLiveDiff = AgentLiveDiffModel(filePath: pending.path, agent: pending.agent)
+        let changes = changesModel(for: workspace, state: state)
+        changes.track(path: path, agent: agent)
+
+        // Only open the tab in the workspace the person is looking at; never switch views.
+        if changesPanel(in: workspace, state: state) == nil,
+           workspace.owningTabManager?.selectedTabId == workspace.id {
+            openChangesPanel(changes, in: workspace, agentPanelId: agentPanelId, state: state)
+        }
         if let store = state.attachedStore, store.workspaceRootIdentity == workspace.id {
-            _ = await store.reveal(path: pending.path)
+            Task { _ = await store.reveal(path: path) }
         }
     }
 
-    /// Opens a pane (or tab) for the file without taking focus.
-    private static func openPanel(for pending: Pending, in workspace: Workspace, state: ExplorerColumnState) -> FilePreviewPanel? {
-        let controller = workspace.bonsplitController
-        var panes = (state.followPanesByWorkspace[workspace.id] ?? []).filter { controller.allPaneIds.contains($0) }
-        defer { state.followPanesByWorkspace[workspace.id] = panes }
-
-        if panes.count < maximumStackedPanes {
-            let splitResult: FilePreviewPanel?
-            if let lastPane = panes.last {
-                // Stack the next file under the previous one.
-                splitResult = workspace.splitPaneWithFilePreview(
-                    targetPane: lastPane, orientation: .vertical, insertFirst: false,
-                    filePath: pending.path, focus: false
-                )
-            } else {
-                let sourcePanelId = pending.agentPanelId.flatMap { workspace.panels[$0] != nil ? $0 : nil }
-                    ?? workspace.focusedPanelId
-                splitResult = sourcePanelId
-                    .flatMap { workspace.paneId(forPanelId: $0) }
-                    .flatMap { sourcePane in
-                        workspace.splitPaneWithFilePreview(
-                            targetPane: sourcePane, orientation: .horizontal, insertFirst: false,
-                            filePath: pending.path, focus: false
-                        )
-                    }
-            }
-            if let panel = splitResult, let pane = workspace.paneId(forPanelId: panel.id) {
-                panes.append(pane)
-                return panel
-            }
+    /// The workspace's list, kept even when its tab is closed so reopening it
+    /// shows everything the agent has changed so far.
+    private static func changesModel(for workspace: Workspace, state: ExplorerColumnState) -> AgentChangesModel {
+        if let existing = state.followChangesByWorkspace[workspace.id] { return existing }
+        let model = AgentChangesModel(rootPath: workspace.currentDirectory)
+        model.openFile = { [weak workspace, weak state] path in
+            guard let workspace, let state else { return }
+            let pane = state.followChangesPanelIdByWorkspace[workspace.id]
+                .flatMap { workspace.paneId(forPanelId: $0) }
+                ?? workspace.focusedPanelId.flatMap { workspace.paneId(forPanelId: $0) }
+            guard let pane else { return }
+            ExplorerFileOpenCoordinator(state: state).open(path: path, workspace: workspace, pane: pane, pin: true, focus: true)
         }
-        // Full (or no room to split): add a tab to the follow pane edited longest ago.
-        guard let pane = panes.first else { return nil }
-        panes.append(panes.removeFirst())
-        return workspace.openFilePreviewSurfaces(
-            inPane: pane, filePaths: [pending.path], focus: false, reuseExisting: false
-        ).first
+        state.followChangesByWorkspace[workspace.id] = model
+        return model
     }
 
-    private static func liveDiffPanel(for path: String, in workspace: Workspace) -> FilePreviewPanel? {
-        workspace.panels.values.lazy
-            .compactMap { $0 as? FilePreviewPanel }
-            .first { $0.agentLiveDiff != nil && $0.agentLiveDiff?.commitSHA == nil && $0.filePath == path }
+    private static func changesPanel(in workspace: Workspace, state: ExplorerColumnState) -> FilePreviewPanel? {
+        guard let id = state.followChangesPanelIdByWorkspace[workspace.id],
+              let panel = workspace.panels[id] as? FilePreviewPanel,
+              panel.agentChanges != nil else { return nil }
+        return panel
+    }
+
+    /// Splits the agent's terminal and opens the Changes tab beside it, without taking focus.
+    private static func openChangesPanel(
+        _ changes: AgentChangesModel,
+        in workspace: Workspace,
+        agentPanelId: UUID?,
+        state: ExplorerColumnState
+    ) {
+        let sourcePanelId = agentPanelId.flatMap { workspace.panels[$0] != nil ? $0 : nil }
+            ?? workspace.focusedPanelId
+        guard let sourcePane = sourcePanelId.flatMap({ workspace.paneId(forPanelId: $0) }),
+              let panel = workspace.splitPaneWithFilePreview(
+                  targetPane: sourcePane, orientation: .horizontal, insertFirst: false,
+                  filePath: changes.rootPath, focus: false
+              ) else { return }
+        panel.showAgentChanges(changes)
+        state.followChangesPanelIdByWorkspace[workspace.id] = panel.id
     }
 }
