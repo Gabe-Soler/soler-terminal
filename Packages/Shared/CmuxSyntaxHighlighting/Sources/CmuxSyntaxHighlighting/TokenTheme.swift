@@ -9,13 +9,14 @@ public enum TokenTheme: Sendable, Equatable {
     /// Dark cmux token palette (Highlightr source: `xcode-dark`).
     case dark
 
-    /// Product colors applied after Highlightr tokenization.
+    /// GMUX colors applied after Highlightr tokenization: the prettier.io
+    /// code themes (Prism GitHub in light, Dracula in dark).
     public var palette: TokenPalette {
         switch self {
         case .light:
-            return .cmuxLight
+            return .prettierLight
         case .dark:
-            return .cmuxDark
+            return .prettierDark
         }
     }
 

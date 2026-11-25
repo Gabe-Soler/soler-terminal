@@ -67,6 +67,43 @@ public struct TokenPalette: Sendable, Equatable {
         indentGuideAlpha: 0.40
     )
 
+    /// GMUX light palette: Prism's GitHub theme, as used for code on prettier.io.
+    ///
+    /// Prism leaves class names unstyled; types take its `function-variable`
+    /// purple so they stay distinct from keywords.
+    public static let prettierLight = TokenPalette(
+        foreground: TokenColor(red: 0x39, green: 0x3A, blue: 0x34),
+        comment: TokenColor(red: 0x99, green: 0x99, blue: 0x88),
+        keyword: TokenColor(red: 0x00, green: 0x00, blue: 0x9F),
+        type: TokenColor(red: 0x6F, green: 0x42, blue: 0xC1),
+        string: TokenColor(red: 0xE3, green: 0x11, blue: 0x6C),
+        number: TokenColor(red: 0x36, green: 0xAC, blue: 0xAA),
+        attribute: TokenColor(red: 0x00, green: 0xA4, blue: 0xDB),
+        variable: TokenColor(red: 0x36, green: 0xAC, blue: 0xAA),
+        regexp: TokenColor(red: 0x36, green: 0xAC, blue: 0xAA),
+        currentLine: TokenColor(red: 0x00, green: 0xA4, blue: 0xDB),
+        currentLineAlpha: 0.08,
+        indentGuide: TokenColor(red: 0x99, green: 0x99, blue: 0x88),
+        indentGuideAlpha: 0.40
+    )
+
+    /// GMUX dark palette: Prism's Dracula theme, as used for code on prettier.io in dark mode.
+    public static let prettierDark = TokenPalette(
+        foreground: TokenColor(red: 0xF8, green: 0xF8, blue: 0xF2),
+        comment: TokenColor(red: 0x62, green: 0x72, blue: 0xA4),
+        keyword: TokenColor(red: 0xBD, green: 0x93, blue: 0xF9),
+        type: TokenColor(red: 0x50, green: 0xFA, blue: 0x7B),
+        string: TokenColor(red: 0xFF, green: 0x79, blue: 0xC6),
+        number: TokenColor(red: 0xBD, green: 0x93, blue: 0xF9),
+        attribute: TokenColor(red: 0xF1, green: 0xFA, blue: 0x8C),
+        variable: TokenColor(red: 0xBD, green: 0x93, blue: 0xF9),
+        regexp: TokenColor(red: 0xFF, green: 0xB8, blue: 0x6C),
+        currentLine: TokenColor(red: 0x44, green: 0x47, blue: 0x5A),
+        currentLineAlpha: 0.60,
+        indentGuide: TokenColor(red: 0x62, green: 0x72, blue: 0xA4),
+        indentGuideAlpha: 0.45
+    )
+
     /// Color assigned to `role` in this palette.
     ///
     /// - Parameter role: Semantic token role.

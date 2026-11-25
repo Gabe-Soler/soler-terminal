@@ -31,10 +31,10 @@ struct HighlightColorRemapperTests {
             effectiveRange: nil
         )
         let hex = try #require(HighlightColorRemapper(theme: .dark).hexKey(from: color as Any))
-        #expect(hex == "0091FF")
+        #expect(hex == "BD93F9")
     }
 
-    @Test("Xcode light keyword becomes readable product blue")
+    @Test("Xcode light keyword becomes the GitHub-theme keyword navy")
     func remapsXcodeLightKeyword() throws {
         let source = NSMutableAttributedString(string: "func")
         let xcodeKeyword = NSColor(
@@ -56,7 +56,7 @@ struct HighlightColorRemapperTests {
             effectiveRange: nil
         )
         let hex = try #require(HighlightColorRemapper(theme: .light).hexKey(from: color as Any))
-        #expect(hex == "006DC1")
+        #expect(hex == "00009F")
     }
 #endif
 
@@ -133,7 +133,7 @@ struct HighlightColorRemapperTests {
     }
 #endif
 
-    @Test("Engine JSON tokens use the cmux palette, not Xcode pink")
+    @Test("Engine JSON tokens use the GMUX palette, not Xcode pink")
     func enginePaintsBrandColors() async throws {
         let engine = HighlightrSyntaxEngine()
         let source = """
@@ -151,23 +151,23 @@ struct HighlightColorRemapperTests {
         let trueRange = ns.range(of: "true")
         #expect(trueRange.location != NSNotFound)
         let trueHex = hex(in: highlighted.value, at: trueRange.location)
-        #expect(trueHex == "0091FF")
+        #expect(trueHex == "BD93F9")
 
         let stringRange = ns.range(of: "\"cmux\"")
         #expect(stringRange.location != NSNotFound)
         let stringHex = hex(in: highlighted.value, at: stringRange.location + 1)
-        #expect(stringHex == "E0B86A")
+        #expect(stringHex == "FF79C6")
 
         let numberRange = ns.range(of: "3")
         #expect(numberRange.location != NSNotFound)
         let numberHex = hex(in: highlighted.value, at: numberRange.location)
-        #expect(numberHex == "5ED0C8")
+        #expect(numberHex == "BD93F9")
 
         #expect(!containsHex(highlighted.value, "FC5FA3"))
         #expect(!containsHex(highlighted.value, "FC6A5D"))
     }
 
-    @Test("Engine light JSON tokens use readable product blue")
+    @Test("Engine light JSON tokens use the GitHub-theme keyword navy")
     func engineLightPaintsBrandColors() async throws {
         let engine = HighlightrSyntaxEngine()
         let source = #"{ "enabled": true }"#
@@ -178,7 +178,7 @@ struct HighlightColorRemapperTests {
         let trueRange = ns.range(of: "true")
         #expect(trueRange.location != NSNotFound)
         let trueHex = hex(in: highlighted.value, at: trueRange.location)
-        #expect(trueHex == "006DC1")
+        #expect(trueHex == "00009F")
         #expect(!containsHex(highlighted.value, "AA0D91"))
     }
 
