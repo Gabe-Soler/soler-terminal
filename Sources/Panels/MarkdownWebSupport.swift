@@ -447,6 +447,12 @@ final class MarkdownRendererSession {
         set { ownedCoordinator.onMarkdownRendered = newValue }
     }
 
+    /// Invoked when a plain click on the preview asks to edit at that spot.
+    var onRequestEdit: ((MarkdownClickToEdit.Request) -> Void)? {
+        get { ownedCoordinator.onRequestEdit }
+        set { ownedCoordinator.onRequestEdit = newValue }
+    }
+
     func coordinator(
         panelId: UUID,
         workspaceId: UUID,

@@ -2692,6 +2692,8 @@
 		E50D16B83824419FB525A70F /* ManagedPolicyRemoteControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0128D58A0B34955A144D263 /* ManagedPolicyRemoteControlTests.swift */; };
 		7F0F188D278E44898F9A2E83 /* ManagedPolicySettingsImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46438523E2764A18B697CC4B /* ManagedPolicySettingsImportTests.swift */; };
 		A9D9000000000000000F0017 /* markdown-viewer in Resources */ = {isa = PBXBuildFile; fileRef = A9D9000000000000000F0016 /* markdown-viewer */; };
+		9DE6A93D3D19F4ECAFC95E08 /* MarkdownClickToEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E6EBE6CF62C819C74DBFD2 /* MarkdownClickToEdit.swift */; };
+		69B3DB19F1C88E75F5ABF218 /* MarkdownClickToEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE0C6DF4E93D73316518C27 /* MarkdownClickToEditTests.swift */; };
 		D9154002D9154002D9154002 /* MarkdownCodespanRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9154001D9154001D9154001 /* MarkdownCodespanRenderingTests.swift */; };
 		A28B087F0000000000000003 /* MarkdownEditableFocusMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28B087F0000000000000004 /* MarkdownEditableFocusMessageHandler.swift */; };
 		A5FD0002 /* MarkdownFindWebViewEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FD0001 /* MarkdownFindWebViewEvaluator.swift */; };
@@ -7420,6 +7422,8 @@
 		F0128D58A0B34955A144D263 /* ManagedPolicyRemoteControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagedPolicyRemoteControlTests.swift; sourceTree = "<group>"; };
 		46438523E2764A18B697CC4B /* ManagedPolicySettingsImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagedPolicySettingsImportTests.swift; sourceTree = "<group>"; };
 		A9D9000000000000000F0016 /* markdown-viewer */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = "markdown-viewer"; sourceTree = "<group>"; };
+		E8E6EBE6CF62C819C74DBFD2 /* MarkdownClickToEdit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/MarkdownClickToEdit.swift; sourceTree = "<group>"; };
+		2BE0C6DF4E93D73316518C27 /* MarkdownClickToEditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownClickToEditTests.swift"; sourceTree = "<group>"; };
 		D9154001D9154001D9154001 /* MarkdownCodespanRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCodespanRenderingTests.swift; sourceTree = "<group>"; };
 		A28B087F0000000000000004 /* MarkdownEditableFocusMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels/MarkdownEditableFocusMessageHandler.swift; sourceTree = "<group>"; };
 		A5FD0001 /* MarkdownFindWebViewEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Find/MarkdownFindWebViewEvaluator.swift; sourceTree = "<group>"; };
@@ -12775,6 +12779,7 @@
 				AC019127BB16098A9D896FA8 /* AgentChangeList.swift */,
 				4244580352572BEBD2C88881 /* AgentChangesModel.swift */,
 				F1E4E06ED32AFA81C4E927A4 /* AgentChangesView.swift */,
+				E8E6EBE6CF62C819C74DBFD2 /* MarkdownClickToEdit.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -14437,6 +14442,7 @@
 				E7996AF9504A37A889AC6546 /* LiveDiffRowsTests.swift */,
 				77B4C5A4277CFC2054BCD1DB /* CommitGraphModelTests.swift */,
 				786052684869BF4331CE5B03 /* AgentChangeListTests.swift */,
+				2BE0C6DF4E93D73316518C27 /* MarkdownClickToEditTests.swift */,
 			);
 			path = cmuxTests;
 			sourceTree = "<group>";
@@ -16639,6 +16645,7 @@
 				2F0C06000000000000000002 /* MainWindowVisibilityController.swift in Sources */,
 				730600030000000000000002 /* MainWindowZoomIntent.swift in Sources */,
 				F05288349F2E48398A0E0252 /* ManagedPolicyEnforcementObserver.swift in Sources */,
+				9DE6A93D3D19F4ECAFC95E08 /* MarkdownClickToEdit.swift in Sources */,
 				A28B087F0000000000000003 /* MarkdownEditableFocusMessageHandler.swift in Sources */,
 				A5FD0002 /* MarkdownFindWebViewEvaluator.swift in Sources */,
 				F5168A040000000000000001 /* MarkdownFontFamily.swift in Sources */,
@@ -19289,6 +19296,7 @@
 				D15AB1ED000000000000A004 /* ManagedPolicyCloudGateTests.swift in Sources */,
 				E50D16B83824419FB525A70F /* ManagedPolicyRemoteControlTests.swift in Sources */,
 				7F0F188D278E44898F9A2E83 /* ManagedPolicySettingsImportTests.swift in Sources */,
+				69B3DB19F1C88E75F5ABF218 /* MarkdownClickToEditTests.swift in Sources */,
 				D9154002D9154002D9154002 /* MarkdownCodespanRenderingTests.swift in Sources */,
 				D7470002D7470002D7470002 /* MarkdownLinkBoundaryRegressionTests.swift in Sources */,
 				D6069002D6069002D6069002 /* MarkdownMermaidZoomTests.swift in Sources */,

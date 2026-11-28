@@ -107,6 +107,7 @@ struct MarkdownPanelView: View {
                     filePath: panel.filePath
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .bottomTrailing) { escapeToPreviewHint }
             }
 
             if panel.displayMode == .preview, let searchState = panel.searchState {
@@ -166,6 +167,20 @@ struct MarkdownPanelView: View {
                 isDisabled: panel.isFileUnavailable
             )
         }
+    }
+
+    /// Matches the preview's "Click to edit" hint, in the editor.
+    private var escapeToPreviewHint: some View {
+        Text(String(localized: "markdown.editHint.escToPreview", defaultValue: "Esc to preview"))
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Color(nsColor: themeForegroundColor).opacity(0.85))
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Color.gray.opacity(0.16)))
+            .padding(.trailing, 18)
+            .padding(.bottom, 10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var markdownModeButton: some View {

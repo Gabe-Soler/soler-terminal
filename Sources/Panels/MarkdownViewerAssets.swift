@@ -128,6 +128,10 @@ final class MarkdownViewerAssets {
             "remoteImageURL": String(
                 localized: "markdown.web.remoteImageURL",
                 defaultValue: "Image URL: {url}"
+            ),
+            "clickToEdit": String(
+                localized: "markdown.web.clickToEdit",
+                defaultValue: "Click to edit"
             )
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: strings),

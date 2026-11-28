@@ -117,6 +117,8 @@ final class MarkdownPanel: Panel, ObservableObject, FilePreviewTextEditingPanel 
     private var staleReadRetryCount = 0
     private let maximumStaleReadRetries = 3
     private var pendingSearchNeedle: String?
+    /// Where to put the editor's cursor once it is on screen (click to edit).
+    private var pendingCaretLocation: Int?
     /// Set when activation asks a preview panel to focus before SwiftUI has
     /// mounted its WKWebView. The renderer fulfills this at window attach.
     var pendingPreviewFocus = false
@@ -184,6 +186,9 @@ final class MarkdownPanel: Panel, ObservableObject, FilePreviewTextEditingPanel 
         rendererSession.onMarkdownRendered = { [weak self] in
             self?.replayPendingPreviewFocusAfterWindowAttach()
             self?.replayActiveFindAfterRender()
+        }
+        rendererSession.onRequestEdit = { [weak self] request in
+            self?.beginEditing(at: request)
         }
     }
 
@@ -376,6 +381,7 @@ final class MarkdownPanel: Panel, ObservableObject, FilePreviewTextEditingPanel 
         if displayMode == .text {
             pendingPreviewFocus = false
             _ = textView?.window?.makeFirstResponder(textView)
+            applyPendingCaretIfPossible()
             applyPendingSearchNeedleIfPossible()
             return
         }
@@ -455,6 +461,46 @@ final class MarkdownPanel: Panel, ObservableObject, FilePreviewTextEditingPanel 
             hideFind()
             focus()
         }
+    }
+
+    /// Click to edit: switches to the editor with its cursor at the text the
+    /// person clicked in the preview.
+    func beginEditing(at request: MarkdownClickToEdit.Request) {
+        guard displayMode == .preview, !isFileUnavailable else { return }
+        pendingCaretLocation = MarkdownClickToEdit.caretLocation(in: textContent, for: request)
+        setDisplayMode(.text)
+    }
+
+    /// Esc in the editor: saves, then shows the preview of the saved file.
+    /// If the save fails, the editor stays open so no edit is lost.
+    func handleTextEditorEscape() -> Bool {
+        guard displayMode == .text else { return false }
+        guard !isSaving else { return true }
+        guard let save = saveTextContent() else {
+            showPreviewAfterEditing()
+            return true
+        }
+        Task { @MainActor [weak self] in
+            await save.value
+            guard let self, self.displayMode == .text, !self.isDirty else { return }
+            self.showPreviewAfterEditing()
+        }
+        return true
+    }
+
+    private func showPreviewAfterEditing() {
+        pendingCaretLocation = nil
+        setDisplayMode(.preview)
+        focus()
+    }
+
+    private func applyPendingCaretIfPossible() {
+        guard let location = pendingCaretLocation,
+              let textView, textView.window != nil else { return }
+        pendingCaretLocation = nil
+        let range = NSRange(location: min(location, (textView.string as NSString).length), length: 0)
+        textView.setSelectedRange(range)
+        textView.scrollRangeToVisible(range)
     }
 
     func readSurfaceSelection() async -> SurfaceSelectionReadResult {

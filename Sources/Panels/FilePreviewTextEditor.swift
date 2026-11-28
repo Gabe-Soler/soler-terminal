@@ -15,10 +15,13 @@ protocol FilePreviewTextEditingPanel: AnyObject {
     func updateTextContent(_ nextContent: String)
     @discardableResult
     func saveTextContent() -> Task<Void, Never>?
+    /// Handles Esc in the editor. Returns false to let the editor handle it.
+    func handleTextEditorEscape() -> Bool
 }
 
 extension FilePreviewTextEditingPanel {
     var textContentRevision: Int { 0 }
+    func handleTextEditorEscape() -> Bool { false }
 }
 
 struct FilePreviewTextEditor<PanelModel>: NSViewRepresentable where PanelModel: ObservableObject & FilePreviewTextEditingPanel {
@@ -499,6 +502,13 @@ final class SavingTextView: NSTextView {
             return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+
+    /// Esc. Panels that switch back to a preview on Esc (Markdown) take it;
+    /// otherwise, and while an input method is composing, the editor keeps it.
+    override func cancelOperation(_ sender: Any?) {
+        if !hasMarkedText(), panel?.handleTextEditorEscape() == true { return }
+        super.cancelOperation(sender)
     }
 
     override func magnify(with event: NSEvent) {

@@ -158,6 +158,8 @@ struct MarkdownWebRenderer: NSViewRepresentable {
         /// load included). Re-rendering replaces the content DOM, so an active
         /// find-in-page search must re-run to restore its highlights.
         var onMarkdownRendered: (() -> Void)?
+        /// Called when a plain click on the preview asks to edit at that spot.
+        var onRequestEdit: ((MarkdownClickToEdit.Request) -> Void)?
         var panelId: UUID = UUID()
         var workspaceId: UUID = UUID()
         var filePath: String = ""
@@ -523,6 +525,9 @@ struct MarkdownWebRenderer: NSViewRepresentable {
                 case "approveRemoteImage":
                     guard let rawURL = body["url"] as? String else { return }
                     approveRemoteImage(rawURL)
+                case "editAtPoint":
+                    guard let request = MarkdownClickToEdit.Request(messageBody: body) else { return }
+                    onRequestEdit?(request)
                 case "openRemoteImage":
                     guard let rawURL = body["url"] as? String,
                           let url = MarkdownRemoteImageApprovals.openableRemoteImageURL(rawURL) else { return }
