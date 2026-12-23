@@ -1,4 +1,4 @@
-import { claudeHandleLineForTest, claudeProcessCloseForTest } from "../adapters/claude";
+import { claudeAdapter, claudeHandleLineForTest, claudeProcessCloseForTest } from "../adapters/claude";
 import type { AgentEvent, SessionCtx, SessionStatus } from "../types";
 
 function makeSession(activeTurn: boolean): { sess: SessionCtx; events: AgentEvent[] } {
@@ -86,3 +86,17 @@ function makeSession(activeTurn: boolean): { sess: SessionCtx; events: AgentEven
 console.log("claude active-turn assertions passed");
 
 export {};
+
+{
+  // Claude Code reports a turn the user stopped as failed. They asked for that, so it isn't an error.
+  const { sess, events } = makeSession(true);
+  (sess.internal.claude as any).proc = { exitCode: null, killed: false, stdin: { write() {}, flush() {} } };
+  claudeAdapter.stop(sess);
+  const failed = JSON.stringify({ type: "result", subtype: "error_during_execution", is_error: true });
+  claudeHandleLineForTest(sess, failed);
+  if (events.some((evt) => evt.kind === "error")) throw new Error(`stopping should not show an error, got ${JSON.stringify(events)}`);
+  if (events.filter((evt) => evt.kind === "done").length !== 1) throw new Error("stopping should end the turn");
+  (sess.internal.claude as any).activeTurns = 1;
+  claudeHandleLineForTest(sess, failed);
+  if (events.filter((evt) => evt.kind === "error").length !== 1) throw new Error("a turn that fails by itself should still show an error");
+}
