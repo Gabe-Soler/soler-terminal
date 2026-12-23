@@ -1,237 +1,127 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-g-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Soler</title>
+<title>Soler: terminal and editor in one macOS window</title>
 <meta name="description" content="Soler brings your terminal and your editor into one macOS window: terminals, a file explorer, git history and live diffs. Clone it from GitHub and build it on your Mac.">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta property="og:title" content="Soler">
-<meta property="og:description" content="Your terminal and your editor. One window.">
-<meta property="og:image" content="icon.png">
+<meta property="og:description" content="Keep your agents in orbit">
+<meta property="og:url" content="https://gabe-soler.github.io/soler-terminal/">
+<meta property="og:image" content="https://gabe-soler.github.io/soler-terminal/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="soler.css">
-<script>document.documentElement.classList.add('g-js')</script>
+<script>document.documentElement.classList.add('s-js')</script>
+<script defer src="behavior.js"></script>
 </head>
-<body class="g-root">
-<div class="g-site">
+<body class="g-page">
+<a class="g-btn g-btn--primary g-btn--compact s-skip" href="#main">Skip to main content</a>
+<header class="g-header is-over-media">
+  <div class="g-header__bar">
+    <button class="g-btn g-btn--glass g-btn--icon g-btn--compact g-header__menu" type="button" aria-label="Menu" data-g-drawer-toggle="#menu" data-g-icon-swap><span class="g-icon">menu</span></button>
+    <a class="g-logo" href="#" aria-label="Soler home"><img class="g-logo__mark" src="mark.png" alt="">Soler</a>
+    <nav class="g-nav" aria-label="Primary"><a class="g-nav__link" href="#features">Features</a><a class="g-nav__link" href="#install">Install</a><a class="g-nav__link" href="#privacy">Privacy</a></nav>
+    <div class="g-header__actions"><a class="g-btn g-btn--glass g-btn--compact" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div>
+  </div>
+</header>
+<nav class="g-drawer" id="menu" aria-label="Menu"><a class="g-drawer__link" href="#features">Features <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#install">Install <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#privacy">Privacy <span class="g-icon" aria-hidden="true">chevron_right</span></a><div class="g-actions g-mt-4"><a class="g-btn g-btn--outlined" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div></nav>
+<main class="g-main g-main--under-header" id="main">
+  <section class="g-cover s-cover" data-g-theme="dark">
+    <img class="g-cover__media" src="saturn.jpg" alt="" width="1250" height="1250" fetchpriority="high">
+    <div class="g-cover__body"><h1 class="g-cover__title">Keep your agents in orbit</h1></div>
+    <div class="g-cover__actions"><a class="g-btn g-btn--primary" href="#install">Install Soler</a><a class="g-btn g-btn--glass" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div>
+  </section>
 
-  <header class="g-header g-grid">
-    <a class="g-logo" href="#"><img class="soler-logo-img" src="icon.png" alt="">Soler</a>
-    <nav><a class="g-link" href="#features">Features</a><a class="g-link" href="#install">Install</a><a class="g-link" href="#privacy">Privacy</a></nav>
-    <a class="g-header-end g-link" href="https://github.com/Gabe-Soler/soler-terminal">GitHub</a>
-    <a class="g-burger" href="https://github.com/Gabe-Soler/soler-terminal" aria-label="GitHub" style="font-size:13.5px;color:var(--g-text)">GitHub</a>
-  </header>
-
-  <main class="g-stack">
-
-    <!-- 1. hero: black card, text in the first third, terminal across thirds 2–3 -->
-    <section class="g-card g-card--navy g-card--tall g-reveal">
-      <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight g-grid">
-        <p class="g-eyebrow g-green g-t1 g-m-l g-fade" style="--i:0">Meet Soler</p>
-        <p class="g-eyebrow g-t3 g-m-r g-end g-fade" style="--i:1;color:var(--g-on-dark-faded)">macOS · Apple Silicon</p>
-      </div>
-      <div class="g-row soler-hero-head">
-        <img class="soler-big-icon g-fade" style="--i:0" src="icon.png" alt="Soler app icon">
-        <h1 class="g-xxl soler-hero-title g-fade" style="--i:1">Your terminal and your editor.<br>One window.</h1>
-        <p class="g-body soler-hero-body g-fade" style="--i:2">Terminals, a file explorer, git history and live diffs, side by side. Write, run and review code, by hand or with AI agents, without switching apps.</p>
-        <div class="g-actions soler-hero-actions g-fade" style="--i:3">
-          <a class="g-chip g-chip--green" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Install from GitHub</a>
-          <a class="g-chip g-chip--white" href="#install">See the steps</a>
-        </div>
-      </div>
-      <div class="g-row g-fade" style="--i:4">
-        <!-- drawn app window: workspaces · explorer + graph · terminal · diff -->
-        <div class="soler-app" role="img" aria-label="The Soler window: workspace tabs, a file explorer with git status, a terminal and a live diff, side by side">
-          <div class="soler-app-bar"><span class="soler-dots"><i></i><i></i><i></i></span><span>Soler</span><span></span></div>
-          <div class="soler-app-body">
-            <aside class="gx-tabs">
-              <div class="gx-tab is-on"><b>web-app</b><span>~/code/web-app</span></div>
-              <div class="gx-tab"><b>api</b><span>~/code/api</span></div>
-              <div class="gx-tab"><b>docs</b><span>~/code/docs</span></div>
-            </aside>
-            <aside class="gx-explorer">
-              <div class="gx-branch"><span>⎇ main</span><span class="gx-dim">↑1 ↓0 <i class="gx-dot"></i></span></div>
-              <div class="gx-head">Explorer</div>
-              <div class="gx-row">▾ src</div>
-              <div class="gx-row gx-in gx-mod">app.ts <i class="gx-dot"></i></div>
-              <div class="gx-row gx-in gx-new">auth.ts <i class="gx-dot"></i></div>
-              <div class="gx-row gx-in">routes.ts</div>
-              <div class="gx-row gx-in">utils.ts</div>
-              <div class="gx-row">▸ tests</div>
-              <div class="gx-row gx-ign">▸ node_modules</div>
-              <div class="gx-row">package.json</div>
-              <div class="gx-head" style="margin-top:14px">Graph</div>
-              <div class="gx-row gx-graph"><i class="gx-n"></i>Add sign-in route <span class="gx-tag">main</span></div>
-              <div class="gx-row gx-graph"><i class="gx-n"></i>Fix session expiry</div>
-              <div class="gx-row gx-graph"><i class="gx-n gx-n2"></i>Merge branch auth</div>
-              <div class="gx-row gx-graph"><i class="gx-n"></i>Initial commit</div>
-            </aside>
-            <section class="gx-term">
-              <div class="gx-pane-head">zsh — web-app</div>
-<pre><span class="gx-g">~/code/web-app</span> <span class="gx-dim">on</span> main
-<span class="gx-g">&gt;_</span> npm test
-<span class="gx-dim">  ✓ routes  (12 tests)</span>
-<span class="gx-dim">  ✓ auth    (8 tests)</span>
-<span class="gx-g">&gt;_</span> claude "add a sign-in route"
-<span class="gx-dim">  Editing src/auth.ts</span>
-<span class="gx-dim">  Editing src/app.ts</span>
-<span class="gx-g">&gt;_</span> <span class="soler-cursor"></span></pre>
-            </section>
-            <section class="gx-diff">
-              <div class="gx-pane-head">app.ts <span class="gx-dim">· live diff</span></div>
-<pre><span class="gx-ln">12</span> import { router } from "./routes"
-<span class="gx-ln">13</span> <span class="gx-del">import { legacyAuth } from "./old"</span>
-<span class="gx-ln">13</span> <span class="gx-add">import { signIn } from "./auth"</span>
-<span class="gx-ln">14</span>
-<span class="gx-ln">15</span> app.use(router)
-<span class="gx-ln">16</span> <span class="gx-del">app.use(legacyAuth())</span>
-<span class="gx-ln">16</span> <span class="gx-add">app.post("/sign-in", signIn)</span>
-<span class="gx-ln">17</span> <span class="gx-add">app.listen(3000)</span></pre>
-            </section>
-          </div>
-        </div>
-      </div>
-      <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-    </section>
-
-    <!-- 2. features trio -->
-    <section id="features" class="g-card g-reveal">
-      <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight g-grid">
-        <div class="g-t1">
-          <h2 class="g-title g-fade" style="--i:0">Everything you code with.<br>In one place.</h2>
-          <p class="g-body g-fade" style="--i:1">Vertical workspace tabs, splits, a built-in browser and notifications, with the file tree, history and diffs right beside your terminals.</p>
-        </div>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(150 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight"><p class="g-eyebrow">Features</p></div>
-      <div class="g-row g-grid" style="padding-top:calc(50 * var(--g-u))">
-        <article class="g-t1 g-feature g-fade" style="--i:0"><p class="g-mono g-num">01</p><p class="g-mono">Explorer column</p><p class="g-body" style="max-width:none">A file tree beside the terminal that follows the focused folder, colours files by git status and updates live. Toggle it with ⌃⌘E.</p></article>
-        <article class="g-t2 g-feature g-fade" style="--i:1"><p class="g-mono g-num">02</p><p class="g-mono">Follow-agent mode</p><p class="g-body" style="max-width:none">Each file an agent edits opens beside its terminal as a live diff, with removed lines in red and new lines in green.</p></article>
-        <article class="g-t3 g-feature g-fade" style="--i:2"><p class="g-mono g-num">03</p><p class="g-mono">Branch and commit graph</p><p class="g-body" style="max-width:none">Branch lanes, merges and tags under the tree. Click a commit to list its files and open each one's diff.</p></article>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(60 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-grid" style="padding-top:calc(30 * var(--g-u))">
-        <article class="g-t1 g-feature g-fade" style="--i:0"><p class="g-mono g-num">04</p><p class="g-mono">Agent markers</p><p class="g-body" style="max-width:none">Files edited in the last 15 minutes get a dot, and so do the folders that hold them.</p></article>
-        <article class="g-t2 g-feature g-fade" style="--i:1"><p class="g-mono g-num">05</p><p class="g-mono">Preview tabs</p><p class="g-body" style="max-width:none">Single-click to preview a file in a reusable tab. Double-click to keep it open.</p></article>
-        <article class="g-t3 g-feature g-fade" style="--i:2"><p class="g-mono g-num">06</p><p class="g-mono">cmux files CLI</p><p class="g-body" style="max-width:none">Agents and scripts can reveal, open and follow files, or print the tree and graph.</p></article>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(50 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-    </section>
-
-    <!-- 3. install: pale green card, three steps on the thirds -->
-    <section id="install" class="g-card g-card--mist g-reveal">
-      <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight g-grid">
-        <p class="g-eyebrow g-t1 g-m-l">Install</p><p class="g-eyebrow g-t3 g-m-r g-end">About 30 minutes</p>
-        <div class="g-t1" style="margin-top:calc(-16 * var(--g-u))">
-          <h2 class="g-title g-fade" style="--i:0">Clone it.<br>Build it on your Mac.</h2>
-          <p class="g-body g-fade" style="--i:1">Soler is built from source on an Apple Silicon Mac. No Apple developer account is needed: the app is signed on your machine, for your own use.</p>
-          <div class="g-actions g-fade" style="--i:2;margin-top:24px"><a class="g-chip" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Full instructions on GitHub</a></div>
-        </div>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(120 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight g-grid">
-        <article class="g-t1 g-fade" style="--i:0">
-          <p class="g-mono" style="color:var(--g-text-mist)">01</p><p class="g-mono">Install the tools</p>
-          <p class="g-body" style="max-width:none;margin-top:12px">Xcode from the App Store, opened once. Then the Metal toolchain, Rust and Zig 0.16.0.</p>
-          <div class="soler-code"><button class="soler-copy" type="button">Copy</button><pre><span class="p">&gt;_</span> xcodebuild -downloadComponent MetalToolchain
-<span class="p">&gt;_</span> curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-<span class="p">&gt;_</span> mkdir -p ~/.local/zig
-<span class="p">&gt;_</span> curl -L https://ziglang.org/download/0.16.0/zig-aarch64-macos-0.16.0.tar.xz | tar -xJ -C ~/.local/zig</pre></div>
-        </article>
-        <article class="g-t2 g-fade" style="--i:1">
-          <p class="g-mono" style="color:var(--g-text-mist)">02</p><p class="g-mono">Get the code</p>
-          <p class="g-body" style="max-width:none;margin-top:12px">Clone the repository and fetch the submodules and the prebuilt Ghostty library.</p>
-          <div class="soler-code"><button class="soler-copy" type="button">Copy</button><pre><span class="p">&gt;_</span> git clone https://github.com/Gabe-Soler/soler-terminal.git ~/soler-terminal
-<span class="p">&gt;_</span> cd ~/soler-terminal
-<span class="p">&gt;_</span> export PATH="$HOME/.local/zig/zig-aarch64-macos-0.16.0:$HOME/.cargo/bin:$PATH"
-<span class="p">&gt;_</span> ./scripts/setup.sh</pre></div>
-        </article>
-        <article class="g-t3 g-fade" style="--i:2">
-          <p class="g-mono" style="color:var(--g-text-mist)">03</p><p class="g-mono">Build and install</p>
-          <p class="g-body" style="max-width:none;margin-top:12px">Run it from macOS's Terminal app. It installs /Applications/Soler.app and opens it. On first launch, right-click the app and choose Open.</p>
-          <div class="soler-code"><button class="soler-copy" type="button">Copy</button><pre><span class="p">&gt;_</span> cd ~/soler-terminal &amp;&amp; ./scripts/soler-install.sh</pre></div>
-        </article>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(60 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight g-grid">
-        <div class="g-t1"><p class="g-mono">Updating</p><p class="g-body" style="margin-top:12px">Pull the latest code and run the install script again.</p></div>
-        <div class="g-t23"><div class="soler-code" style="margin-top:0"><button class="soler-copy" type="button">Copy</button><pre><span class="p">&gt;_</span> cd ~/soler-terminal &amp;&amp; git pull &amp;&amp; ./scripts/soler-install.sh</pre></div></div>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(50 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-    </section>
-
-    <!-- 4. privacy: table of policies the installer turns on -->
-    <section id="privacy" class="g-card g-reveal">
-      <div class="g-row g-grid">
-        <div class="g-t1"><i class="g-tick"></i><h2 class="g-title g-fade" style="--i:0">Local by default.</h2><p class="g-body g-fade" style="--i:1">The installer switches off the parts of cmux that talk to cmux's servers, using cmux's own administrator policies. Soler runs alongside a regular cmux install and keeps its own settings.</p></div>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(140 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-      <div class="g-row g-row--tight">
-        <table class="g-table">
-          <colgroup><col style="width:33.6%"><col><col style="width:8%"></colgroup>
-          <thead><tr><th>Policy</th><th>Effect</th><th>State</th></tr></thead>
-          <tbody>
-            <tr><td>DisableTelemetry</td><td>No crash reports or anonymous analytics are sent.</td><td>Off</td></tr>
-            <tr><td>DisableAutoUpdate</td><td>Never replaced by an official cmux release.</td><td>Off</td></tr>
-            <tr><td>DisableCloud</td><td>cmux Cloud machines and the Cloud VPN are hidden.</td><td>Off</td></tr>
-            <tr><td>DisableRemoteControl</td><td>No iOS companion pairing.</td><td>Off</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="g-row g-ticks" style="padding-top:calc(30 * var(--g-u))"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-    </section>
-
-  </main>
-
-  <footer class="g-card g-card--navy g-footer g-on-dark">
-    <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-    <div class="g-row g-row--tight g-grid">
-      <div class="g-t1 g-col" style="display:flex;align-items:flex-start;gap:12px"><img class="soler-logo-img" src="icon.png" alt=""><span class="g-l" style="font-size:20px;color:#fff;line-height:30px">Soler</span></div>
-      <div class="g-t2 g-col"><p class="g-l">Terminal and editor.<br>One window.</p></div>
-      <div class="g-t3a g-col g-mono">
-        <a class="g-link" href="https://github.com/Gabe-Soler/soler-terminal">GitHub</a>
-        <a class="g-link" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Install guide</a>
-        <a class="g-link" href="privacy.html">Privacy &amp; security</a>
-        <a class="g-link" href="https://github.com/manaflow-ai/cmux">Upstream cmux</a>
-        <a class="g-link" href="https://github.com/Gabe-Soler/soler-terminal/blob/main/LICENSE">License</a>
-      </div>
-      <div class="g-t3b g-col g-mono g-end"><a class="g-link g-green" href="https://github.com/Gabe-Soler/soler-terminal">&gt;_</a></div>
+  <section class="g-section" aria-label="The app">
+    <div class="g-container">
+      <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">One window</h2><p class="g-head__sub">Your terminals, files and live diffs, side by side</p></div></header>
+      <div class="s-app" role="img" aria-label="Drawing of the Soler window: workspace tabs, a file explorer with git status, a terminal, and a side pane showing a live diff">
+<div class="s-bar"><span class="s-dots"><i></i><i></i><i></i></span><span>Soler</span><span></span></div>
+<div class="s-body">
+<div><div class="s-ws is-on"><b>web-app</b><span>~/code/web-app</span></div><div class="s-ws"><b>api</b><span>~/code/api</span></div><div class="s-ws"><b>docs</b><span>~/code/docs</span></div></div>
+<div><p class="s-label">Explorer</p><div class="s-row">▾ src</div><div class="s-row s-in s-mod">app.ts <i class="s-dot"></i></div><div class="s-row s-in s-new">auth.ts <i class="s-dot"></i></div><div class="s-row s-in">routes.ts</div><div class="s-row s-in">utils.ts</div><div class="s-row">▸ tests</div><div class="s-row">package.json</div><p class="s-label">Graph</p><div class="s-row"><i class="s-node"></i>Add sign-in route</div><div class="s-row"><i class="s-node"></i>Fix session expiry</div><div class="s-row"><i class="s-node"></i>Merge branch auth</div><div class="s-row"><i class="s-node"></i>Initial commit</div></div>
+<div><div class="s-tabs"><span class="s-tab is-on">zsh</span></div><pre>~/code/web-app on main
+<span class="s-p">$</span> npm test
+  ✓ routes  (12 tests)
+  ✓ auth    (8 tests)
+<span class="s-p">$</span> claude "add a sign-in route"
+  Editing src/auth.ts
+  Editing src/app.ts
+<span class="s-p">$</span> ▍</pre></div>
+<div><div class="s-tabs"><span class="s-tab is-on">Changes</span><span class="s-tab">Preview · README.md</span></div><pre><span class="s-ln">12</span> import { router } from "./routes"
+<span class="s-del">13 import { legacyAuth } from "./old"</span>
+<span class="s-add">13 import { signIn } from "./auth"</span>
+<span class="s-ln">14</span>
+<span class="s-ln">15</span> app.use(router)
+<span class="s-del">16 app.use(legacyAuth())</span>
+<span class="s-add">16 app.post("/sign-in", signIn)</span>
+<span class="s-add">17 app.listen(3000)</span></pre></div>
+</div></div>
     </div>
-    <div class="g-row g-grid" style="padding-top:clamp(60px, calc(200 * var(--g-u)), 200px)">
-      <p class="g-mono g-faded g-t1 g-m-l">Soler by Gabe Soler.<br>A fork of cmux, GPL-3.0-or-later.</p>
-      <p class="g-mono g-faded g-t3 g-m-r g-end"><a class="g-link" href="privacy.html">Privacy &amp; security</a>cmux © Manaflow, Inc. and contributors.</p>
-    </div>
-    <div class="g-row g-ticks"><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i><i class="g-tick"></i></div>
-  </footer>
-</div>
+  </section>
 
+  <hr class="g-divider">
+  <section class="g-section" id="features">
+    <div class="g-container">
+      <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">Features</h2><p class="g-head__sub">Everything in cmux, plus your files beside your terminals</p></div><a class="g-btn g-btn--outlined g-btn--compact g-head__action" href="https://github.com/Gabe-Soler/soler-terminal#readme">Read more</a></header>
+      <div class="g-cols-3" style="row-gap:var(--g-space-10)"><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">folder_open</span></div><h3 class="g-feature__title">Explorer</h3><p class="g-feature__text">A file tree beside the terminal that follows the focused folder and colours files by git status. Toggle it with ⌃⌘E</p></article><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">right_panel_open</span></div><h3 class="g-feature__title">One side pane</h3><p class="g-feature__text">Links, files and agent changes share a single pane beside your terminals, and nothing opens twice</p></article><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">tab</span></div><h3 class="g-feature__title">Preview tabs</h3><p class="g-feature__text">⌘-click to preview while you keep typing. ⌘⇧-click opens a tab that stays</p></article><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">visibility</span></div><h3 class="g-feature__title">Follow an agent</h3><p class="g-feature__text">Watch the files an agent edits as live diffs, removed lines in red and new lines in green</p></article><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">account_tree</span></div><h3 class="g-feature__title">Commit graph</h3><p class="g-feature__text">Branch lanes, merges and tags under the tree. Click a commit to open each file’s diff</p></article><article class="g-feature"><div class="g-tile"><span class="g-icon g-icon--fill g-icon--accent" aria-hidden="true">terminal</span></div><h3 class="g-feature__title">Files command</h3><p class="g-feature__text">Agents and scripts can reveal, open and follow files with cmux files</p></article></div>
+    </div>
+  </section>
+
+  <hr class="g-divider">
+  <section class="g-section" id="install">
+    <div class="g-container">
+      <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">Install</h2><p class="g-head__sub">Build it on an Apple Silicon Mac in about 30 minutes, with no developer account</p></div><a class="g-btn g-btn--outlined g-btn--compact g-head__action" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Full guide</a></header>
+      <div class="g-grid s-step"><div class="g-span-4"><h3 class="g-title">Install the tools</h3><p>Xcode from the App Store, opened once. Then the Metal toolchain, Rust and Zig 0.16.0.</p></div><div class="g-span-8 s-code"><button class="g-btn g-btn--compact s-js-only" type="button" data-copy>Copy</button><pre tabindex="0">xcodebuild -downloadComponent MetalToolchain
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+mkdir -p ~/.local/zig
+curl -L https://ziglang.org/download/0.16.0/zig-aarch64-macos-0.16.0.tar.xz | tar -xJ -C ~/.local/zig</pre></div></div><div class="g-grid s-step"><div class="g-span-4"><h3 class="g-title">Get the code</h3><p>Clone the repository, then fetch the submodules and the prebuilt Ghostty library.</p></div><div class="g-span-8 s-code"><button class="g-btn g-btn--compact s-js-only" type="button" data-copy>Copy</button><pre tabindex="0">git clone https://github.com/Gabe-Soler/soler-terminal.git ~/soler-terminal
+cd ~/soler-terminal
+export PATH="$HOME/.local/zig/zig-aarch64-macos-0.16.0:$HOME/.cargo/bin:$PATH"
+./scripts/setup.sh</pre></div></div><div class="g-grid s-step"><div class="g-span-4"><h3 class="g-title">Build and install</h3><p>Run it from macOS’s Terminal app. It installs Soler in Applications and opens it. On first launch, right-click the app and choose Open.</p></div><div class="g-span-8 s-code"><button class="g-btn g-btn--compact s-js-only" type="button" data-copy>Copy</button><pre tabindex="0">cd ~/soler-terminal &amp;&amp; ./scripts/soler-install.sh</pre></div></div><div class="g-grid s-step"><div class="g-span-4"><h3 class="g-title">Update</h3><p>Pull the latest code and run the install script again.</p></div><div class="g-span-8 s-code"><button class="g-btn g-btn--compact s-js-only" type="button" data-copy>Copy</button><pre tabindex="0">cd ~/soler-terminal &amp;&amp; git pull &amp;&amp; ./scripts/soler-install.sh</pre></div></div>
+    </div>
+  </section>
+
+  <hr class="g-divider">
+  <section class="g-section g-section--last" id="privacy">
+    <div class="g-container">
+      <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">Local by default</h2><p class="g-head__sub">The installer switches off the parts of cmux that talk to its servers</p></div><a class="g-btn g-btn--outlined g-btn--compact g-head__action" href="privacy.html">Read the policy</a></header>
+      <div class="g-table-wrap"><table class="g-table"><thead><tr><th>Setting</th><th>Effect</th><th>State</th></tr></thead><tbody><tr><td>Telemetry</td><td class="g-table__wrap">No crash reports or anonymous analytics are sent</td><td><span class="g-status">Off</span></td></tr><tr><td>Automatic updates</td><td class="g-table__wrap">Never replaced by an official cmux release</td><td><span class="g-status">Off</span></td></tr><tr><td>Cloud</td><td class="g-table__wrap">cmux Cloud machines and the Cloud VPN are hidden</td><td><span class="g-status">Off</span></td></tr><tr><td>Remote control</td><td class="g-table__wrap">No iOS companion pairing</td><td><span class="g-status">Off</span></td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer class="g-footer">
+  <div class="g-container">
+    <div class="g-footer__main" style="margin-top:0">
+      <p class="g-footer__statement">Terminal and editor, one window</p>
+      <div class="g-footer__cols">
+        <div class="g-footer__col"><h2 class="g-footer__heading">Soler</h2><a class="g-footer__link" href="#features">Features</a><a class="g-footer__link" href="#install">Install</a><a class="g-footer__link" href="privacy.html">Privacy and security</a></div>
+        <div class="g-footer__col"><h2 class="g-footer__heading">Source</h2><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal">GitHub</a><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Install guide</a><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal/blob/main/LICENSE">License</a></div>
+        <div class="g-footer__col"><h2 class="g-footer__heading">Upstream</h2><a class="g-footer__link" href="https://github.com/manaflow-ai/cmux">cmux</a></div>
+      </div>
+    </div>
+    <div class="g-footer__legal">
+      <a class="g-logo" href="#" aria-label="Soler home"><img class="g-logo__mark" src="mark.png" alt="">Soler</a>
+      <p class="g-small" style="color:var(--g-on-surface-variant)">Soler by Gabe Soler. A fork of cmux, GPL-3.0-or-later. cmux © Manaflow, Inc. and contributors.</p>
+    </div>
+  </div>
+</footer>
 <script>
-(() => {
-  // reveal: fade cards in, stagger text, draw ticks left to right
-  const els = document.querySelectorAll('.g-reveal');
-  document.querySelectorAll('.g-reveal .g-ticks').forEach(r => r.querySelectorAll('.g-tick').forEach((t, i) => t.style.setProperty('--i', i)));
-  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('is-in')); }
-  else {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .1 });
-    els.forEach(e => io.observe(e));
-  }
-  // copy buttons: copy the commands without the >_ prompts
-  document.querySelectorAll('.soler-copy').forEach(btn => btn.addEventListener('click', async () => {
-    const text = btn.nextElementSibling.textContent.split('\n').map(l => l.replace(/^>_\s*/, '')).join('\n');
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
-    catch { btn.textContent = 'Select'; }
-    setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
-  }));
-})();
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText(btn.nextElementSibling.textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select'; }
+    setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+  });
+});
 </script>
 </body>
 </html>
