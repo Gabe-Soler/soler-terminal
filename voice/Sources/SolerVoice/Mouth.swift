@@ -11,7 +11,8 @@ import FluidAudio
     private var next: Task<PocketTtsSession, Error>?
     private var speaking: Task<Void, Error>?
     private var held = false
-    private var playing = false
+    /// Whether a reply is being heard, or would be if it weren't on hold.
+    private(set) var playing = false
 
     func load() async throws {
         try await models.initialize()
@@ -50,6 +51,8 @@ import FluidAudio
                 }
                 try Task.checkCancellation()
                 if started { await heardAll() }
+                try Task.checkCancellation()
+                playing = false
             } onCancel: {
                 Task { await session.cancel() }
             }

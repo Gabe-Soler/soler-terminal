@@ -9,12 +9,13 @@ Two things from one package:
 ./build.sh --open
 ```
 
-Wear headphones with either one: it has no echo removal yet, so through speakers it would hear and interrupt itself.
+It works through speakers or headphones. While a reply plays, it's removed from what the microphone hears. With the volume high, speak up to interrupt.
 
 | Step | What does it | Where |
 | --- | --- | --- |
 | Notice speech | Silero (MIT) | On this Mac |
 | Speech to text, and whether a sentence is complete | Parakeet Unified 0.6B (CC BY 4.0) | On this Mac |
+| Remove its own voice while it speaks | LocalVQE (Apache 2.0) | On this Mac |
 | Reply | Claude Code, using your plan | Gets the text only |
 | Speak | Kyutai Pocket TTS, "Stuart Bell" voice (CC BY 4.0) | On this Mac |
 
@@ -22,5 +23,9 @@ The standalone app is a separate chat with no tools, so it can't start work or s
 
 `.build/release/SolerVoice --measure` holds a silent conversation with a computer voice and prints the delays.
 The wait is timed from the last word to the first sound handed to the speakers. Bluetooth headphones add their own delay.
+
+Cleaning the sound makes short answers easier to mishear, so outside a reply the microphone is used as it is.
+
+`swift test --disable-keychain --disable-netrc` checks quiet voices, noisy rooms and talking over a reply, using computer voices in pretend rooms.
 
 The end-of-turn model FluidAudio offers (Parakeet EOU) missed some finished sentences and cut off unfinished ones, so it isn't used.

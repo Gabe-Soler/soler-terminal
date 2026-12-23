@@ -44,15 +44,16 @@ import Observation
             }
             async let hearing: Void = ears.load()
             async let voice: Void = mouth.load()
-            _ = try await (hearing, voice)
+            async let room: Void = sound.load()
+            _ = try await (hearing, voice, room)
             try startBrain()
             let audio = try sound.start(recording: recording, attaching: mouth.attach)
             state = .listening
             if muted { sound.closeMicrophone() }
             listening = Task {
-                for await samples in audio {
+                for await heard in audio {
                     if muted { continue }
-                    do { for event in try await ears.hear(samples) { handle(event) } } catch { fail(error) }
+                    do { for event in try await ears.hear(heard.samples, overReply: heard.overReply) { handle(event) } } catch { fail(error) }
                 }
             }
         } catch { fail(error) }

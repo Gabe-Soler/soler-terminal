@@ -16,6 +16,8 @@ import FluidAudio
     private var muted = false
     private var ready = false
     private var hearing = false
+    private var overReply = false
+    private var spoken = ""
     private var listening: Task<Void, Never>?
     private var speaking: Task<Void, Never>?
     private var splitter: Sentences?
@@ -39,7 +41,8 @@ import FluidAudio
             }
             async let hearing: Void = ears.load()
             async let voice: Void = mouth.load()
-            _ = try await (hearing, voice)
+            async let room: Void = sound.load()
+            _ = try await (hearing, voice, room)
             try listen(recording: recording.map(Self.play))
             ready = true
             showState()
@@ -61,10 +64,10 @@ import FluidAudio
         let audio = try sound.start(recording: recording, attaching: mouth.attach)
         applyMute()
         listening = Task {
-            for await samples in audio {
+            for await heard in audio {
                 if Task.isCancelled { return }
                 if muted { continue }
-                do { for event in try await ears.hear(samples) where !muted { handle(event) } } catch { fail(error) }
+                do { for event in try await ears.hear(heard.samples, overReply: heard.overReply) where !muted { handle(event) } } catch { fail(error) }
             }
         }
     }
@@ -78,11 +81,12 @@ import FluidAudio
         switch event {
         case .started:
             hearing = true
+            overReply = mouth.playing
             mouth.hold()
         case .finished(let words, _):
             hearing = false
-            if words.isEmpty {
-                // Only a cough, so it carries on.
+            if words.isEmpty || (overReply && Echo.isRepeat(words, of: spoken)) {
+                // Only a cough, or the reply itself, so it carries on.
                 mouth.release()
             } else {
                 stopSpeaking()
@@ -97,6 +101,7 @@ import FluidAudio
         case "reply":
             stopSpeaking()
             splitter = Sentences()
+            spoken = ""
         case "text":
             for sentence in splitter?.add(command.text ?? "") ?? [] { speak(sentence) }
         case "flush":
@@ -120,6 +125,7 @@ import FluidAudio
     }
 
     private func speak(_ sentence: String) {
+        spoken += sentence + " "
         if let sentences { sentences.yield(sentence); return }
         let (stream, continuation) = AsyncStream.makeStream(of: String.self)
         sentences = continuation

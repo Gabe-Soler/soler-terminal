@@ -18,7 +18,7 @@ bun run open    # from a terminal inside Soler; or press ⌃⌘J
 - **Workers:** the list at the top of the chat shows what each one is doing. Click one to go to its pane.
 - **Restarts:** press ⌃⌘J, or run `bun run open` again, after restarting Soler or editing the role. The conversation carries on.
 - **News:** the chat tells you when a worker finishes, needs an answer or stops unexpectedly. It waits until you've stopped typing, and only reports workers it started.
-- **Voice:** build it once with `../voice/build.sh`, then press **Talk** in the chat. Wear headphones. Listening and speaking happen on this Mac, and only the text goes to Claude. ⌥M mutes, and talking over a reply stops it. See [voice](../voice/README.md).
+- **Voice:** build it once with `../voice/build.sh`, then press **Talk** in the chat. It works through speakers or headphones. Listening and speaking happen on this Mac, and only the text goes to Claude. ⌥M mutes, and talking over a reply stops it. See [voice](../voice/README.md).
 - **Approvals:** workers use your normal Claude settings, so in auto mode most tasks run without asking. The orchestrator checks with you before anything risky.
 
 ## What the code enforces
