@@ -3,6 +3,7 @@ import { readLines, tryParse, truncate } from "./lines";
 import { prettifyModelLabel } from "./model-label";
 import { agentModelCatalog, selectEnabledModel } from "../catalog";
 import { inheritedClaudeLaunchStateKeys } from "./claude-environment-policy.generated";
+import type { OrchestratorLaunch } from "../orchestrator";
 
 const PERMISSION_CHOICES: OptionChoice[] = [
   { value: "default", label: "Default" },
@@ -154,11 +155,22 @@ export const claudeAdapter: Adapter = {
     return buildOptions(st);
   },
   async forkSession(source, target) {
+    if (orchestrator(source)) throw new Error("the orchestrator chat can't be copied");
     const providerSessionId = source.internal.providerSessionId as string | undefined;
     if (!providerSessionId) throw new Error("claude session id is not available yet");
     target.internal.claudeFork = { providerSessionId };
   },
 };
+
+function orchestrator(sess: SessionCtx): OrchestratorLaunch | undefined {
+  return sess.internal.orchestrator as OrchestratorLaunch | undefined;
+}
+
+/** The orchestrator always uses the Claude login, never an API key it happened to inherit. */
+export function claudeOrchestratorEnvironment(environment: Record<string, string | undefined> = process.env) {
+  const { ANTHROPIC_API_KEY: _key, ANTHROPIC_AUTH_TOKEN: _token, ...rest } = claudeIndependentLaunchEnvironment(environment);
+  return rest;
+}
 
 function state(sess: SessionCtx): ClaudeState {
   let st = sess.internal.claude as ClaudeState | undefined;
@@ -237,11 +249,14 @@ function ensureProc(sess: SessionCtx): Bun.Subprocess<"pipe", "pipe", "pipe"> {
     "--include-partial-messages",
     "--verbose",
   ];
+  const launch = orchestrator(sess);
   const apiModel = resolveClaudeModelId(st);
-  if (apiModel) args.push("--model", apiModel);
+  // The orchestrator uses Claude Code's own default until someone picks a model.
+  if (apiModel && (!launch || sess.internal.claudeModelPicked)) args.push("--model", apiModel);
   const fork = sess.internal.claudeFork as { providerSessionId?: string } | undefined;
   if (fork?.providerSessionId) args.push("--resume", fork.providerSessionId, "--fork-session");
-  if (st.permissionMode !== "default") args.push("--permission-mode", st.permissionMode);
+  if (launch) args.push(...launch.args());
+  else if (st.permissionMode !== "default") args.push("--permission-mode", st.permissionMode);
   if (sess.autoApprove) args.push("--allowedTools", "Bash Read Edit Write Glob Grep WebFetch WebSearch");
   if (typeof sess.startOptions.effort === "string" && st.effort) args.push("--effort", st.effort);
 
@@ -250,7 +265,7 @@ function ensureProc(sess: SessionCtx): Bun.Subprocess<"pipe", "pipe", "pipe"> {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "pipe",
-    env: claudeIndependentLaunchEnvironment(),
+    env: launch ? claudeOrchestratorEnvironment() : claudeIndependentLaunchEnvironment(),
   });
   st.proc = proc;
 
@@ -350,7 +365,7 @@ async function applyInitialOptions(sess: SessionCtx) {
   if (typeof sess.startOptions.thinking === "string" || st.thinking !== "0") {
     await control(sess, "set_max_thinking_tokens", { max_thinking_tokens: Number(st.thinking) || 0 });
   }
-  if (st.effort) {
+  if (st.effort && (!orchestrator(sess) || sess.internal.claudeEffortPicked)) {
     await control(sess, "apply_flag_settings", { settings: { effortLevel: st.effort } });
   }
   if (typeof sess.startOptions.fastMode === "boolean" || st.fastMode) {
@@ -361,6 +376,9 @@ async function applyInitialOptions(sess: SessionCtx) {
 
 async function setClaudeOption(sess: SessionCtx, id: string, value: OptionValue) {
   const st = state(sess);
+  if (orchestrator(sess) && id === "permissionMode") throw new Error("the orchestrator's permissions are fixed");
+  if (id === "model" || id === "context") sess.internal.claudeModelPicked = true;
+  if (id === "effort") sess.internal.claudeEffortPicked = true;
   switch (id) {
     case "model": {
       if (typeof value !== "string") throw new Error("model must be a string");
@@ -718,6 +736,7 @@ function handleLine(sess: SessionCtx, line: string) {
         const st = state(sess);
         st.commands = normalizeCommands(ev.slash_commands);
         sess.internal.providerSessionId = ev.session_id;
+        orchestrator(sess)?.started(ev.session_id);
         const fork = sess.internal.claudeFork as { providerSessionId?: string } | undefined;
         if (fork && ev.session_id) fork.providerSessionId = ev.session_id;
         sess.emit({ kind: "meta", model: ev.model, providerSessionId: ev.session_id });

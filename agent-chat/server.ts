@@ -1,3 +1,4 @@
+import { ORCHESTRATOR_SESSION_ID, orchestratorLaunch } from "./orchestrator";
 import { initializeAgentPath } from "./path-environment";
 import type {
   Adapter,
@@ -444,6 +445,19 @@ function createSession(
   };
   sessions.set(id, sess);
   broadcastSessions();
+  return sess;
+}
+
+/** The orchestrator is one ongoing chat, so asking again returns the same session. */
+export function openOrchestratorSession(): Session {
+  const open = sessions.get(ORCHESTRATOR_SESSION_ID);
+  if (open) return open;
+  const launch = orchestratorLaunch();
+  const sess = createSession("claude", launch.cwd, false, "Orchestrator", {}, {}, { id: ORCHESTRATOR_SESSION_ID });
+  sess.internal.orchestrator = launch;
+  sess.events = launch.history();
+  capSessionEvents(sess);
+  refreshSession(sess);
   return sess;
 }
 
@@ -2183,6 +2197,15 @@ function startServer() {
       refreshSession(sess);
       if (prompt) sendPrompt(sess, prompt);
       return Response.json({ id: sess.id, url: `http://127.0.0.1:${server.port}${prefixedPath(`/s/${sess.id}`)}` });
+    }
+    if (url.pathname === "/api/orchestrator" && req.method === "POST") {
+      if (!hasTrustedOrigin(req)) return Response.json({ error: "forbidden" }, { status: 403 });
+      try {
+        const sess = openOrchestratorSession();
+        return Response.json({ id: sess.id, url: `http://127.0.0.1:${server.port}${prefixedPath(`/s/${sess.id}`)}` });
+      } catch (err) {
+        return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 400 });
+      }
     }
     const terminalMatch = url.pathname.match(/^\/terminal\/([0-9A-Fa-f-]{8,64})\/?$/);
     if (terminalMatch && req.method === "GET") {
