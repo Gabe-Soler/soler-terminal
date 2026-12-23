@@ -41,6 +41,7 @@ try {
 
   assert.throws(() => openOrchestratorSession(), /isn't set up/);
   writeFileSync(join(home, ".mcp.json"), "{}");
+  writeFileSync(join(home, "CLAUDE.md"), "Be brief.\n");
 
   const sess = openOrchestratorSession();
   assert.equal(openOrchestratorSession(), sess, "there is only one orchestrator");
@@ -50,6 +51,7 @@ try {
   const first = launches()[0];
   assert.equal(first.cwd.endsWith("/home"), true);
   assert.equal(first.key, false, "an inherited API key must not be used");
+  assert.equal(valueAfter(first.args, "--system-prompt"), "Be brief.");
   assert.equal(valueAfter(first.args, "--tools"), "", "no built-in tools");
   assert.equal(valueAfter(first.args, "--allowedTools"), "mcp__soler-orchestrator");
   assert.equal(valueAfter(first.args, "--mcp-config"), join(home, ".mcp.json"));

@@ -30,7 +30,7 @@ export async function setup(home: string, name: string): Promise<string[]> {
   }, null, 2)}\n`, false);
   // Generated: it only says where this checkout and Bun are.
   await write(".mcp.json", `${JSON.stringify({
-    mcpServers: { "soler-orchestrator": { command: process.execPath, args: [join(ROOT, "src", "server.ts")] } },
+    mcpServers: { "soler-orchestrator": { command: Bun.which("bun") ?? process.execPath, args: [join(ROOT, "src", "server.ts")] } },
   }, null, 2)}\n`, true);
   return written;
 }

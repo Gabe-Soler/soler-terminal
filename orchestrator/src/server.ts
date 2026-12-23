@@ -45,8 +45,10 @@ const show = ({ id, path, nicknames, description, missing }: Project) => ({ proj
 
 tool("list_projects", "List every project you may open.", {}, async () => ({ projects: (await loadRegistry(at.registry)).map(show) }));
 tool("find_project", "Match what the user called a project. If more than one comes back, ask which they mean. Never pick for them.", { name: z.string() }, async ({ name }) => {
-  const { exact, projects } = findProjects(await loadRegistry(at.registry), name);
-  return { matches: projects.map(show), exact, next: projects.length === 0 ? "Nothing matches. Ask the user." : projects.length > 1 ? "Ask the user which one they mean." : exact ? "Use this one." : "This is a guess. Name it when you confirm with the user." };
+  const { named, projects } = findProjects(await loadRegistry(at.registry), name);
+  const next = !projects.length ? "Nothing matches. Ask the user." : projects.length > 1 ? "Ask the user which one they mean."
+    : named ? "Use this one, and say its name as you start." : "Only the description matches, so check with the user before starting.";
+  return { matches: projects.map(show), next };
 });
 tool("start_worker", "Give a task to Claude in a project's own workspace. Reuses an idle worker you already have there. Write the task as clear, complete instructions, because the worker can't see this chat.", { project: z.string().describe("The project's ID from list_projects or find_project"), task: z.string() }, ({ project, task }) => orchestrator.startWorker(project, task));
 tool("list_workers", "Show your workers and what state each is in.", {}, () => orchestrator.listWorkers());

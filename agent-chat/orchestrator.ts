@@ -38,7 +38,12 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
     cwd,
     args() {
       const resume = saved();
+      // Claude Code doesn't load CLAUDE.md for this kind of launch, and its usual
+      // prompt is about coding in a terminal, so the role replaces it.
+      const role = readFileSync(join(cwd, "CLAUDE.md"), "utf8").trim();
+      if (!role) throw new Error("the orchestrator's CLAUDE.md is empty");
       return [
+        "--system-prompt", role,
         "--strict-mcp-config", "--mcp-config", mcpConfig,
         "--setting-sources", "project",
         "--tools", "",

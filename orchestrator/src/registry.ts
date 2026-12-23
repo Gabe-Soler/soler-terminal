@@ -32,16 +32,16 @@ export async function loadRegistry(file: string): Promise<Project[]> {
 export const normalizeName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** Exact names win. Otherwise every project that contains all the words is a candidate. */
-export function findProjects(projects: Project[], query: string): { exact: boolean; projects: Project[] } {
+export function findProjects(projects: Project[], query: string): { exact: boolean; named: boolean; projects: Project[] } {
   const wanted = normalizeName(query);
-  if (!wanted) return { exact: false, projects: [] };
+  if (!wanted) return { exact: false, named: false, projects: [] };
   const exact = projects.filter((p) => [p.id, ...p.nicknames].some((name) => normalizeName(name) === wanted));
-  if (exact.length) return { exact: true, projects: exact };
+  if (exact.length) return { exact: true, named: true, projects: exact };
   const parts = wanted.split(" ").filter((word) => !["my", "the", "project", "repo", "app"].includes(word));
-  if (!parts.length) return { exact: false, projects: [] };
+  if (!parts.length) return { exact: false, named: false, projects: [] };
   const named = projects.filter((p) => { const text = normalizeName([p.id, ...p.nicknames].join(" ")); return parts.every((word) => text.includes(word)); });
-  if (named.length) return { exact: false, projects: named };
-  return { exact: false, projects: projects.filter((p) => { const text = ` ${normalizeName(p.description)} `; return parts.every((word) => text.includes(` ${word} `)); }) };
+  if (named.length) return { exact: false, named: true, projects: named };
+  return { exact: false, named: false, projects: projects.filter((p) => { const text = ` ${normalizeName(p.description)} `; return parts.every((word) => text.includes(` ${word} `)); }) };
 }
 
 /** The one place a name becomes a folder. Raw paths never match, because names are compared, not joined. */

@@ -97,6 +97,18 @@ describe("workers", () => {
     expect(await orchestrator.readWorker("alpha", 50)).toMatchObject({ state: "waiting_for_user" });
   });
 
+  test("an answered worker isn't still reported as waiting", async () => {
+    const { world, orchestrator } = setup();
+    await orchestrator.startWorker("alpha", "One");
+    const item = world.asks(world.pane());
+    await orchestrator.listDecisions();
+    world.says("yes");
+    let sleeps = 0;
+    world.onSleep = () => { if (++sleeps === 3) world.pane().state = "working"; };
+    await orchestrator.answerDecision(item.requestId, { mode: "once" }, "yes");
+    expect((await orchestrator.listWorkers()).workers[0]).toMatchObject({ state: "working" });
+  });
+
   test("an expired request is pointed out, since it only shows in the pane", async () => {
     const { world, orchestrator } = setup();
     await orchestrator.startWorker("alpha", "One");

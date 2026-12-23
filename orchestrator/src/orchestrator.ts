@@ -166,6 +166,8 @@ export class Orchestrator {
         return now && now.status !== "pending" ? now : null;
       });
       if (done?.status !== "resolved" || (answer.mode && done.decision?.mode !== answer.mode)) throw this.tooLate(worker);
+      // Soler shows the worker as waiting for a moment longer.
+      await this.until(3_000, async () => (await this.view(worker))?.state !== "waiting_for_user");
       return { decision: requestId, worker: worker.id, answered: answer.mode ?? answer.selections };
     });
   }
