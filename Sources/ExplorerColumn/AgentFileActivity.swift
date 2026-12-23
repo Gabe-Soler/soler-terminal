@@ -20,16 +20,8 @@ struct AgentFileActivity {
     private var filesByWorkspace: [UUID: [String: Touch]] = [:]
     private var foldersByWorkspace: [UUID: [String: Date]] = [:]
 
-    /// Every file edited here, newest first, kept after its mark expires so a
-    /// name printed earlier in a chat still opens.
-    func editedPaths(workspaceId: UUID) -> [String] { editedPathsByWorkspace[workspaceId] ?? [] }
-    private var editedPathsByWorkspace: [UUID: [String]] = [:]
-
     mutating func record(paths: [String], agent: String, workspaceId: UUID, at now: Date) {
         guard !paths.isEmpty else { return }
-        let repeated = Set(paths)
-        let earlier = (editedPathsByWorkspace[workspaceId] ?? []).filter { !repeated.contains($0) }
-        editedPathsByWorkspace[workspaceId] = Array((paths + earlier).prefix(Self.maximumFilesPerWorkspace))
         var files = filesByWorkspace[workspaceId] ?? [:]
         for path in paths {
             files[path] = Touch(lastAt: now, agent: agent)
@@ -71,6 +63,20 @@ struct AgentFileActivity {
             .sorted { $0.value.lastAt > $1.value.lastAt }
             .map { (path: $0.key, touch: $0.value) }
     }
+}
+
+/// Every file agents edited, per workspace, newest first. Unlike the Explorer's
+/// marks these don't expire, so a name printed earlier in a chat still opens.
+struct AgentEditedPaths {
+    private var pathsByWorkspace: [UUID: [String]] = [:]
+
+    mutating func record(_ paths: [String], workspaceId: UUID) {
+        let repeated = Set(paths)
+        let earlier = (pathsByWorkspace[workspaceId] ?? []).filter { !repeated.contains($0) }
+        pathsByWorkspace[workspaceId] = Array((paths + earlier).prefix(AgentFileActivity.maximumFilesPerWorkspace))
+    }
+
+    func paths(workspaceId: UUID) -> [String] { pathsByWorkspace[workspaceId] ?? [] }
 }
 
 /// Turns an agent hook's tool call into the file paths it edits.

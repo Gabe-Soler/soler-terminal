@@ -66,6 +66,9 @@ final class ExplorerColumnState {
     @ObservationIgnored var followChangesByWorkspace: [UUID: AgentChangesModel] = [:]
     /// The panel showing each workspace's Changes tab.
     @ObservationIgnored var followChangesPanelIdByWorkspace: [UUID: UUID] = [:]
+    /// Files agents edited, recorded even while the column is hidden, so the
+    /// short names agents print can be opened.
+    @ObservationIgnored var agentEditedPaths = AgentEditedPaths()
     /// Agents whose edits have already brought the Changes tab forward this turn.
     @ObservationIgnored var followAgentsShownThisTurn: Set<ExplorerFollowAgent.AgentKey> = []
 

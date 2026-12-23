@@ -9130,7 +9130,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     /// even when the file is outside the terminal's folder.
     private func agentEditedPaths(in workspace: Workspace) -> [String] {
         AppDelegate.shared?.explorerColumnState(forWorkspaceId: workspace.id)?
-            .attachedStore?.agentActivity.editedPaths(workspaceId: workspace.id) ?? []
+            .agentEditedPaths.paths(workspaceId: workspace.id) ?? []
     }
 
     private func visibleWordPathSnapshot(

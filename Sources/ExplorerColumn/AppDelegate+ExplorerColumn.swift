@@ -48,9 +48,10 @@ extension AppDelegate {
                 await MainActor.run {
                     guard let appDelegate = AppDelegate.shared,
                           let tabManager = appDelegate.tabManagerFor(tabId: workspaceId),
-                          let state = appDelegate.mainWindowContext(for: tabManager)?.explorerColumnState,
-                          let store = state.attachedStore
+                          let state = appDelegate.mainWindowContext(for: tabManager)?.explorerColumnState
                     else { return }
+                    state.agentEditedPaths.record(paths, workspaceId: workspaceId)
+                    guard let store = state.attachedStore else { return }
                     store.recordAgentEdits(paths: paths, agent: agent, workspaceId: workspaceId)
                     if let workspace = tabManager.tabs.first(where: { $0.id == workspaceId }) {
                         for path in paths {
