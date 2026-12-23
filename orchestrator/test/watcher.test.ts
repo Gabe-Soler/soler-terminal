@@ -121,3 +121,23 @@ test("says when a newly trusted folder is ready for its task", async () => {
   await watcher.check();
   expect(said).toEqual([expect.stringContaining("alpha is ready")]);
 });
+
+test("lists the workers whenever one changes, even while the chat is busy", async () => {
+  const { orchestrator, world } = setup();
+  const lists: string[] = [];
+  const watcher = new Watcher(() => orchestrator.news(), () => {}, (workers) => lists.push(workers.map((w) => `${w.id} ${w.state} ${w.surfaceId}`).join(", ")));
+  const check = async () => { await watcher.check(); return lists.splice(0); };
+  // Sent even when empty, in case the page still has a list from before a restart.
+  expect(await check()).toEqual([""]);
+  await orchestrator.startWorker("alpha", "One");
+  await orchestrator.startWorker("beta", "Two");
+  const [a, b] = [world.pane(0).surfaceId, world.pane(1).surfaceId];
+  expect(await check()).toEqual([`alpha working ${a}, beta working ${b}`]);
+  expect(await check()).toEqual([]);
+  world.asks(world.pane(1));
+  expect(watcher.waitingForUser).toBe(false);
+  expect(await check()).toEqual([`alpha working ${a}, beta waiting_for_user ${b}`]);
+  expect(watcher.waitingForUser).toBe(true);
+  world.panes.pop();
+  expect(await check()).toEqual([`alpha working ${a}`]);
+});

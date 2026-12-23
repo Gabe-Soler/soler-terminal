@@ -172,6 +172,9 @@ export interface SessionSummary {
   queuedMessages?: QueuedAgentMessage[];
 }
 
+/** A Claude the orchestrator started, and what it's doing. */
+export interface WorkerSummary { id: string; state: string }
+
 export interface QueuedAgentMessage { id: string; from: string; body: string }
 
 /** Whether a terminal-backed chat must be answered in the terminal itself. */
@@ -264,6 +267,7 @@ export interface SessionState {
   phase: "composer" | "chat";
   session: SessionSummary | null;
   routing: RouteStatus | null;
+  workers: WorkerSummary[];
   blocks: Block[];
   options: SessionOption[];
   actions: SessionActions;
@@ -283,6 +287,8 @@ export interface SessionState {
   reply(text: string): boolean;
   stop(): void;
   typing(): void;
+  /** Shows a worker's pane. */
+  openWorker(id: string): void;
   /** Focuses the terminal pane behind a terminal chat view. */
   focusTerminal(): void;
   setOption(id: string, value: OptionValue): void;
@@ -386,6 +392,7 @@ export function useSession(): SessionState {
   const [defaultCwd, setDefaultCwd] = useState("");
   const [ctrlJ, setCtrlJ] = useState<CtrlJMode>("newline");
   const [phase, setPhase] = useState<"composer" | "chat">(routedSessionId ? "chat" : "composer");
+  const [workers, setWorkers] = useState<WorkerSummary[]>([]);
   const [session, setSession] = useState<SessionSummary | null>(null);
   const [routing, setRouting] = useState<RouteStatus | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -666,6 +673,9 @@ export function useSession(): SessionState {
               setSession((s) => (s ? { ...s, status: msg.status } : s));
             }
             break;
+          case "workers":
+            setWorkers(Array.isArray(msg.workers) ? msg.workers : []);
+            break;
           case "session-queued-messages":
             if (msg.sessionId === sessionIdRef.current) {
               setSession((s) => (s ? { ...s, queuedMessages: Array.isArray(msg.messages) ? msg.messages : [] } : s));
@@ -903,6 +913,7 @@ export function useSession(): SessionState {
   const focusTerminal = useCallback(() => {
     if (sessionIdRef.current) sendRaw({ op: "focus-terminal", sessionId: sessionIdRef.current });
   }, [sendRaw]);
+  const openWorker = useCallback((id: string) => sendRaw({ op: "open-worker", worker: id }), [sendRaw]);
   /** Lets the orchestrator hold its news back while the user is writing. */
   const typing = useCallback(() => {
     if (sessionIdRef.current !== "orchestrator" || Date.now() - lastTypingRef.current < 1_000) return;
@@ -1014,6 +1025,7 @@ export function useSession(): SessionState {
     phase,
     session,
     routing,
+    workers,
     blocks,
     options,
     actions,
@@ -1032,6 +1044,7 @@ export function useSession(): SessionState {
     reply,
     stop,
     typing,
+    openWorker,
     focusTerminal,
     setOption,
     fork,

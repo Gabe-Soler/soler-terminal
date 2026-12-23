@@ -1,3 +1,4 @@
+import { cmuxRpc } from "./cmux-rpc";
 import { ORCHESTRATOR_SESSION_ID, OrchestratorNews, orchestratorLaunch } from "./orchestrator";
 import { initializeAgentPath } from "./path-environment";
 import type {
@@ -450,6 +451,11 @@ function createSession(
 
 let orchestratorNews: OrchestratorNews | undefined;
 
+/** The page gets names and states only. Panes stay here, so it can't ask for one that isn't a worker's. */
+function orchestratorWorkers(): string {
+  return JSON.stringify({ kind: "workers", workers: (orchestratorNews?.workers ?? []).map(({ id, state }) => ({ id, state })) });
+}
+
 /** The orchestrator is one ongoing chat, so asking again returns the same session. */
 export function openOrchestratorSession(): Session {
   const open = sessions.get(ORCHESTRATOR_SESSION_ID);
@@ -460,7 +466,10 @@ export function openOrchestratorSession(): Session {
   sess.events = launch.history();
   capSessionEvents(sess);
   refreshSession(sess);
-  orchestratorNews = new OrchestratorNews(() => sess.status === "running", (text) => sendPrompt(sess, text));
+  orchestratorNews = new OrchestratorNews(() => sess.status === "running", (text) => sendPrompt(sess, text), () => {
+    const payload = orchestratorWorkers();
+    for (const ws of sess.sockets) ws.send(payload);
+  });
   return sess;
 }
 
@@ -2487,7 +2496,15 @@ export function handleSessionMessage(ws: Bun.ServerWebSocket<WsData>, msg: any) 
         session: sessionSummary(sess),
         events: sess.events,
       }));
+      if (sess.id === ORCHESTRATOR_SESSION_ID) ws.send(orchestratorWorkers());
       refreshSession(sess);
+      break;
+    }
+    case "open-worker": {
+      const worker = orchestratorNews?.workers.find(({ id }) => id === msg.worker);
+      if (worker) void cmuxRpc("surface.focus", { surface_id: worker.surfaceId }).then((res) => {
+        if (!res.ok) console.error("[agent-chat] couldn't open a worker's pane:", res.error);
+      });
       break;
     }
     case "focus-terminal": {

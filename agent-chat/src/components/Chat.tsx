@@ -1,4 +1,5 @@
 import { preferenceStorage, draftStorage } from "../browser-storage";
+import { WorkerStrip } from "./WorkerStrip";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useCtx } from "../context";
 import { agentChatText } from "../i18n";
@@ -56,7 +57,7 @@ function useStickToBottom(scrollRef: RefObject<HTMLDivElement | null>, stickRef:
 }
 
 export function Chat() {
-  const { ready, connectionEpoch, providers, capabilities, providerOptions, session, routing, blocks, options, actions, commands, filesByCwd, fileDiffs, fileDiffErrors, ctrlJ, forkPending, handoffPending, reply, stop, typing, focusTerminal, setOption, fork, handoff, compose, requestProviderOptions, requestProviderCommands, requestFiles, requestFileDiff } = useCtx();
+  const { ready, connectionEpoch, providers, capabilities, providerOptions, session, routing, blocks, options, actions, commands, filesByCwd, fileDiffs, fileDiffErrors, ctrlJ, forkPending, handoffPending, reply, stop, typing, workers, openWorker, focusTerminal, setOption, fork, handoff, compose, requestProviderOptions, requestProviderCommands, requestFiles, requestFileDiff } = useCtx();
   const [text, setText] = useState(() => draftStorage.getItem(composerDraftKey) || "");
   const [openOptionId, setOpenOptionId] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -84,6 +85,9 @@ export function Chat() {
   useProviderCatalogs(ready, connectionEpoch, providers, session?.provider ?? "", catalogCwd, requestProviderOptions, requestProviderCommands);
   useFileCatalog(ready, connectionEpoch, catalogCwd, requestFiles);
   useStickToBottom(scrollRef, stickRef, blocks, running);
+  // The shortcut opens this chat to type in it. Once selected, the box stays so while the chat is hidden.
+  const orchestrator = session?.id === "orchestrator";
+  useEffect(() => { if (orchestrator) taRef.current?.focus({ preventScroll: true }); }, [orchestrator, taRef]);
   useEffect(() => {
     if (text) draftStorage.setItem(composerDraftKey, text);
     else draftStorage.removeItem(composerDraftKey);
@@ -148,6 +152,7 @@ export function Chat() {
 
   return (
     <section id="chat-view">
+      <WorkerStrip workers={workers} onOpen={openWorker} />
       <div id="messages" ref={scrollRef} onScroll={onScroll}>
         {!ready ? (
           <div className="connection-notice" role="status">

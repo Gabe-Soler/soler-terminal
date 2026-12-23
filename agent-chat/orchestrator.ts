@@ -96,6 +96,9 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
   };
 }
 
+/** One worker as the watcher reports it, in orchestrator/src/orchestrator.ts. */
+export interface WorkerStatus { id: string; state: string; surfaceId: string }
+
 const TYPING_MS = 4_000;
 const RESTART_MS = 5_000;
 
@@ -109,10 +112,11 @@ export class OrchestratorNews {
   private lastTyped = 0;
   private quiet?: boolean;
   private held: string[] = [];
+  workers: WorkerStatus[] = [];
   private stopped = false;
   private readonly timer: ReturnType<typeof setInterval>;
 
-  constructor(private readonly busy: () => boolean, private readonly send: (text: string) => void, private readonly script = process.env.SOLER_ORCHESTRATOR_WATCH || join(import.meta.dir, "..", "orchestrator", "src", "watch.ts")) {
+  constructor(private readonly busy: () => boolean, private readonly send: (text: string) => void, private readonly show: (workers: WorkerStatus[]) => void = () => {}, private readonly script = process.env.SOLER_ORCHESTRATOR_WATCH || join(import.meta.dir, "..", "orchestrator", "src", "watch.ts")) {
     this.start();
     this.timer = setInterval(() => this.update(), 500);
   }
@@ -150,7 +154,8 @@ export class OrchestratorNews {
 
   private hold(line: string) {
     try {
-      const { text } = JSON.parse(line);
+      const { text, workers } = JSON.parse(line);
+      if (Array.isArray(workers)) this.show(this.workers = workers);
       if (typeof text === "string" && text) this.held.push(text);
     } catch {
       console.error("[agent-chat] unreadable orchestrator news");

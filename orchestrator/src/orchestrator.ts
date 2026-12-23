@@ -54,6 +54,9 @@ const TASK_RULES = "Don't commit, push, deploy or delete anything unless this me
 const START_TIMEOUT_MS = 20_000;
 const CONFIRM_TIMEOUT_MS = 8_000;
 const JUST_SENT_MS = 20_000;
+/** A worker as the chat page lists it. */
+export interface WorkerStatus { id: string; state: State; surfaceId: string }
+
 /** Something the user may want to hear. The key stays the same until there's something new to say. */
 export interface News { key: string; worker: string; kind: "decision" | "in_pane" | "exited" | "finished" }
 
@@ -112,7 +115,7 @@ export class Orchestrator {
   }
 
   /** What's happened that this chat hasn't already covered. Panes the user has taken over are theirs to follow. */
-  async news(): Promise<{ states: Map<string, State>; news: News[] }> {
+  async news(): Promise<{ workers: WorkerStatus[]; news: News[] }> {
     const views = await this.views();
     const items = await this.ownItems(views.map((view) => view.worker));
     const news = views.filter((view) => view.worker.sent.length && !this.takeover(view)).flatMap((view): News[] => {
@@ -127,7 +130,7 @@ export class Orchestrator {
       if (!answered && view.state === "idle") return [];
       return [{ key: `${worker.id} ${last.id}`, worker: worker.id, kind: answered ? "finished" : "exited" }];
     });
-    return { states: new Map(views.map((view) => [view.worker.id, view.state])), news };
+    return { workers: views.map(({ worker, state }) => ({ id: worker.id, state, surfaceId: worker.surfaceId })), news };
   }
 
   async readWorker(id: string, waitSeconds = 0) {

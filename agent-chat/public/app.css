@@ -382,6 +382,24 @@ button, [role="button"], .menu-item, .model-row, .row-control { cursor: default 
 .harness-recommendation-item button:hover { background: var(--bg-hover); }
 
 /* ---------- chat ---------- */
+.worker-strip {
+  flex: none; display: flex; flex-direction: column; max-height: 30vh; overflow-y: auto;
+  padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.worker {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--fg); font: inherit; font-size: calc(var(--font-size-base) - 1.5px); text-align: left; cursor: default;
+}
+.worker:hover { background: var(--bg-hover); }
+.worker:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.worker-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); }
+.worker-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.worker-state { flex: none; color: var(--text-dim); }
+.worker.working .worker-dot { background: var(--accent); }
+.worker.idle .worker-dot { background: var(--green); }
+.worker.needs-you .worker-dot { background: var(--amber); }
+.worker.needs-you .worker-state { color: var(--amber); font-weight: 600; }
+.worker.exited .worker-name { color: var(--text-dim); }
 #chat-view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 #messages {
   flex: 1; overflow-y: auto; padding: 22px 0 10px; scrollbar-gutter: stable;

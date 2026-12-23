@@ -105,15 +105,17 @@ try {
     let told = false;
     for await (const line of console) {
       require("node:fs").appendFileSync(${JSON.stringify(heard)}, line + "\\n");
-      if (!told) { told = true; console.log(JSON.stringify({ text: "[Soler event]\\nalpha finished." })); }
+      if (!told) { told = true; console.log(JSON.stringify({ workers: [{ id: "alpha", state: "idle", surfaceId: "S1" }] })); console.log(JSON.stringify({ text: "[Soler event]\\nalpha finished." })); }
     }
     require("node:fs").appendFileSync(${JSON.stringify(heard)}, "closed\\n");`);
   let busy = true;
-  const news = new OrchestratorNews(() => busy, (text) => sent.push(text), join(root, "watch.ts"));
+  const lists: unknown[] = [];
+  const news = new OrchestratorNews(() => busy, (text) => sent.push(text), (workers) => lists.push(workers), join(root, "watch.ts"));
   await until(() => existsSync(heard), "watcher hears the chat is busy");
   assert.equal(readFileSync(heard, "utf8").trim(), '{"quiet":false}');
   await Bun.sleep(700);
   assert.deepEqual(sent, [], "not while a reply is being written");
+  assert.deepEqual(lists, [[{ id: "alpha", state: "idle", surfaceId: "S1" }]], "the worker list doesn't wait");
   news.typed();
   busy = false;
   await Bun.sleep(1_200);
