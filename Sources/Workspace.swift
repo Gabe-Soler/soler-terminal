@@ -3236,6 +3236,8 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
     /// title (`<label> · <title>`); never persisted, and a custom title wins.
     var panelAutomationLabels: [UUID: String] = [:]
     @Published var pinnedPanelIds: Set<UUID> = []
+    /// GMUX: the shared side pane for links, files and agent changes.
+    let sidePane = WorkspaceSidePaneState()
     var pinMutationTokensByPanelId: [UUID: UUID] = [:]
     let panelUnread = WorkspacePanelUnreadModel()
     var manualUnreadPanelIds: Set<UUID> {
@@ -4596,6 +4598,8 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         bonsplitController.onTabZoomToggleRequest = { [weak self] tabId, _ in
             guard let self,
                   let panelId = self.panelIdFromSurfaceId(tabId) else { return false }
+            // Double-clicking a preview tab keeps it; any other tab zooms its pane.
+            if self.keepSidePanePreview(panelId) { return true }
             return self.toggleSplitZoom(panelId: panelId)
         }
         bonsplitController.onTabFullWidthToggleRequest = { [weak self] tabId, _ in
@@ -5500,6 +5504,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
                       let markdownPanel,
                       let tabId = self.surfaceIdFromPanelId(markdownPanel.id) else { return }
                 guard let existing = self.bonsplitController.tab(tabId) else { return }
+                if isDirty { self.keepSidePanePreview(markdownPanel.id) }
 
                 if self.panelTitles[markdownPanel.id] != newTitle {
                     self.panelTitles[markdownPanel.id] = newTitle
@@ -5529,6 +5534,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         panelId: UUID,
         existingTab _: Bonsplit.Tab
     ) -> (title: String?, hasCustomTitle: Bool?) {
+        if metadata.isDirty { keepSidePanePreview(panelId) }
         if panelTitles[panelId] != metadata.title {
             panelTitles[panelId] = metadata.title
         }
@@ -5765,7 +5771,9 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         return nil
     }
 
-    func resolvedPanelTitle(panelId: UUID, fallback: String) -> String {
+    /// The title shown on the panel's tab. `previewLabel` is false for titles
+    /// that are saved, moved or shown elsewhere.
+    func resolvedPanelTitle(panelId: UUID, fallback: String, previewLabel: Bool = true) -> String {
         let trimmedFallback = fallback.trimmingCharacters(in: .whitespacesAndNewlines)
         let fallbackTitle = trimmedFallback.isEmpty ? "Tab" : trimmedFallback
         if let custom = panelCustomTitles[panelId]?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -5775,6 +5783,10 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         if let label = panelAutomationLabels[panelId] {
             let format = String(localized: "browser.repl.sessionTabTitle", defaultValue: "%1$@ · %2$@")
             return String(format: format, label, fallbackTitle)
+        }
+        if previewLabel, isSidePanePreview(panelId) {
+            let format = String(localized: "sidePane.previewTabTitle", defaultValue: "Preview · %@")
+            return String(format: format, fallbackTitle)
         }
         return fallbackTitle
     }
@@ -6015,7 +6027,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         }
         guard let panel = panels[panelId] else { return nil }
         let fallback = panelTitles[panelId] ?? panel.displayTitle
-        return resolvedPanelTitle(panelId: panelId, fallback: fallback)
+        return resolvedPanelTitle(panelId: panelId, fallback: fallback, previewLabel: false)
     }
 
     func setPanelPinned(panelId: UUID, pinned: Bool) {
@@ -6026,6 +6038,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         pinMutationTokensByPanelId[panelId] = mutationToken
         if pinned {
             pinnedPanelIds.insert(panelId)
+            keepSidePanePreview(panelId)
         } else {
             pinnedPanelIds.remove(panelId)
         }
@@ -10561,27 +10574,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         from panelId: UUID,
         filePath: String
     ) -> MarkdownPanel? {
-        guard !isRetiredFromOwningTabManager else { return nil }
-        let canonical = (filePath as NSString).resolvingSymlinksInPath
-        for (existingId, panel) in panels {
-            guard let md = panel as? MarkdownPanel else { continue }
-            if (md.filePath as NSString).resolvingSymlinksInPath == canonical {
-                focusPanel(existingId)
-                return md
-            }
-        }
-
-        if let targetPane = preferredRightSideTargetPane(fromPanelId: panelId) {
-            return newMarkdownSurface(inPane: targetPane, filePath: filePath, focus: true)
-        }
-
-        return newMarkdownSplit(
-            from: panelId,
-            orientation: .horizontal,
-            insertFirst: false,
-            filePath: filePath,
-            focus: true
-        )
+        openFileInSidePane(filePath, from: panelId, keep: true, focus: true) as? MarkdownPanel
     }
 
     func newMarkdownSplit(
@@ -10890,27 +10883,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         from panelId: UUID,
         filePath: String
     ) -> FilePreviewPanel? {
-        guard !isRetiredFromOwningTabManager else { return nil }
-        let canonical = (filePath as NSString).resolvingSymlinksInPath
-        for (existingId, panel) in panels {
-            guard let preview = panel as? FilePreviewPanel else { continue }
-            if (preview.filePath as NSString).resolvingSymlinksInPath == canonical {
-                focusPanel(existingId)
-                return preview
-            }
-        }
-
-        if let targetPane = preferredRightSideTargetPane(fromPanelId: panelId) {
-            return newFilePreviewSurface(inPane: targetPane, filePath: filePath, focus: true)
-        }
-
-        guard let sourcePaneId = paneId(forPanelId: panelId) else { return nil }
-        return splitPaneWithFilePreview(
-            targetPane: sourcePaneId,
-            orientation: .horizontal,
-            insertFirst: false,
-            filePath: filePath
-        )
+        openFileInSidePane(filePath, from: panelId, keep: true, focus: true) as? FilePreviewPanel
     }
 
     @discardableResult
@@ -14905,7 +14878,7 @@ extension Workspace: BonsplitDelegate {
                 sessionRestoreSourceWorkspaceId: remoteTTYReportOriginWorkspaceID ?? id,
                 panelId: panelId,
                 panel: panel,
-                title: resolvedPanelTitle(panelId: panelId, fallback: transferFallbackTitle),
+                title: resolvedPanelTitle(panelId: panelId, fallback: transferFallbackTitle, previewLabel: false),
                 icon: panel.displayIcon,
                 iconImageData: browserPanel?.faviconPNGData,
                 kind: surfaceKind(for: panel),
@@ -15077,6 +15050,7 @@ extension Workspace: BonsplitDelegate {
     }
 
     func splitTabBar(_ controller: BonsplitController, didMoveTab tab: Bonsplit.Tab, fromPane source: PaneID, toPane destination: PaneID) {
+        if let panelId = panelIdFromSurfaceId(tab.id) { keepSidePanePreview(panelId) }
 #if DEBUG
         let now = ProcessInfo.processInfo.systemUptime
         let sincePrev: String

@@ -25,9 +25,6 @@ final class ExplorerColumnState {
 
     @ObservationIgnored private let defaults: UserDefaults
 
-    /// The single-click "preview" tab of each workspace (VS Code semantics).
-    @ObservationIgnored var previewPanelIdByWorkspace: [UUID: UUID] = [:]
-
     /// The commit-diff tab each workspace shows, replaced by the next one opened.
     @ObservationIgnored var commitDiffPanelIdByWorkspace: [UUID: UUID] = [:]
 

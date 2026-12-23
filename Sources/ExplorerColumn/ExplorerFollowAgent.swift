@@ -39,11 +39,11 @@ enum ExplorerFollowAgent {
         let model = AgentChangesModel(rootPath: workspace.currentDirectory)
         model.openFile = { [weak workspace, weak state] path in
             guard let workspace, let state else { return }
-            let pane = state.followChangesPanelIdByWorkspace[workspace.id]
-                .flatMap { workspace.paneId(forPanelId: $0) }
-                ?? workspace.focusedPanelId.flatMap { workspace.paneId(forPanelId: $0) }
-            guard let pane else { return }
-            ExplorerFileOpenCoordinator(state: state).open(path: path, workspace: workspace, pane: pane, pin: true, focus: true)
+            let source = state.followChangesPanelIdByWorkspace[workspace.id]
+                .flatMap { workspace.panels[$0] != nil ? $0 : nil }
+                ?? workspace.focusedPanelId
+            guard let source else { return }
+            ExplorerFileOpenCoordinator(state: state).open(path: path, workspace: workspace, from: source, pin: true, focus: true)
         }
         state.followChangesByWorkspace[workspace.id] = model
         return model
@@ -56,7 +56,8 @@ enum ExplorerFollowAgent {
         return panel
     }
 
-    /// Splits the agent's terminal and opens the Changes tab beside it, without taking focus.
+    /// Opens the Changes tab in the workspace's side pane without taking focus
+    /// or covering the tab being read there.
     private static func openChangesPanel(
         _ changes: AgentChangesModel,
         in workspace: Workspace,
@@ -65,11 +66,9 @@ enum ExplorerFollowAgent {
     ) {
         let sourcePanelId = agentPanelId.flatMap { workspace.panels[$0] != nil ? $0 : nil }
             ?? workspace.focusedPanelId
-        guard let sourcePane = sourcePanelId.flatMap({ workspace.paneId(forPanelId: $0) }),
-              let panel = workspace.splitPaneWithFilePreview(
-                  targetPane: sourcePane, orientation: .horizontal, insertFirst: false,
-                  filePath: changes.rootPath, focus: false
-              ) else { return }
+        guard let sourcePanelId,
+              let panel = workspace.openFilePreviewInSidePaneBackground(changes.rootPath, from: sourcePanelId)
+        else { return }
         panel.showAgentChanges(changes)
         state.followChangesPanelIdByWorkspace[workspace.id] = panel.id
     }

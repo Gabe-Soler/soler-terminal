@@ -2259,6 +2259,9 @@ final class BrowserPanel: Panel, ObservableObject {
         logSink: Self.omnibarPageFocusLogSink
     )
 
+    /// GMUX: called when the person clicks or types in the page.
+    var onUserInteraction: (() -> Void)?
+
     /// Published URL being displayed
     @Published private(set) var currentURL: URL? {
         didSet {
@@ -3302,6 +3305,7 @@ final class BrowserPanel: Panel, ObservableObject {
         }
         webView.onPhysicalUserInteraction = { [weak self] in
             self?.takeBrowserDialogOwnership(.user)
+            self?.onUserInteraction?()
         }
         webView.onMouseBackButton = { [weak self] in
             guard let self else { return }

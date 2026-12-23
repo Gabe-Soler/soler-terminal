@@ -69,13 +69,13 @@ extension TerminalController {
             if method == "files.open" {
                 guard FileManager.default.fileExists(atPath: path),
                       let workspace = selectedWorkspace,
-                      let pane = workspace.bonsplitController.focusedPaneId ?? workspace.bonsplitController.allPaneIds.first else {
+                      let sourcePanelId = workspace.focusedPanelId ?? workspace.panels.keys.first else {
                     return .err(code: "not_found", message: "File or pane not found", data: ["path": path])
                 }
                 let pin = v2Bool(params, "pin") ?? false
                 let select = v2Bool(params, "select") ?? false
                 guard ExplorerFileOpenCoordinator(state: state).open(
-                    path: path, workspace: workspace, pane: pane, pin: pin, focus: select
+                    path: path, workspace: workspace, from: sourcePanelId, pin: pin, focus: select
                 ) else {
                     return .err(code: "internal_error", message: "Failed to open file", data: ["path": path])
                 }
@@ -97,7 +97,7 @@ extension TerminalController {
     ) -> [String: Any] {
         var previewPath: Any = NSNull()
         if let workspace,
-           let previewId = state.previewPanelIdByWorkspace[workspace.id],
+           let previewId = workspace.sidePane.previewPanelId,
            let panel = workspace.panels[previewId] {
             previewPath = (panel as? FilePreviewPanel)?.filePath ?? (panel as? MarkdownPanel)?.filePath ?? NSNull()
         }

@@ -62,12 +62,30 @@ extension Workspace: TerminalLinkOpenContainer {
         filePath: String,
         fallback: @escaping @MainActor @Sendable () -> Void
     ) -> Bool {
+        deferTerminalFileLink(sourcePanelId: sourcePanelId, filePath: filePath, preview: false, fallback: fallback)
+    }
+
+    func deferTerminalFileLinkPreview(
+        sourcePanelId: UUID,
+        filePath: String,
+        fallback: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool {
+        deferTerminalFileLink(sourcePanelId: sourcePanelId, filePath: filePath, preview: true, fallback: fallback)
+    }
+
+    private func deferTerminalFileLink(
+        sourcePanelId: UUID,
+        filePath: String,
+        preview: Bool,
+        fallback: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool {
         guard let target = surfaceOwnershipTarget(for: sourcePanelId) else { return false }
         CommandClickFileOpenRouter.deferredOpenFileInCmux(
             workspace: self,
             preferredWorkspaceId: id,
             surfaceId: target.containerPanelID,
             filePath: filePath,
+            preview: preview,
             fallback: fallback
         )
         return true
@@ -75,14 +93,11 @@ extension Workspace: TerminalLinkOpenContainer {
 
     func openTerminalBrowserLink(url: URL, sourcePanelId: UUID, focus: Bool = true) -> Bool {
         guard let target = surfaceOwnershipTarget(for: sourcePanelId) else { return false }
-        if let targetPane = preferredRightSideTargetPane(fromPanelId: target.containerPanelID) {
-            return newBrowserSurface(inPane: targetPane, url: url, focus: focus) != nil
-        }
-        return newBrowserSplit(
-            from: target.containerPanelID,
-            orientation: .horizontal,
-            url: url,
-            focus: focus
-        ) != nil
+        return openURLInSidePane(url, from: target.containerPanelID, keep: true, focus: focus) != nil
+    }
+
+    func previewTerminalBrowserLink(url: URL, sourcePanelId: UUID) -> Bool {
+        guard let target = surfaceOwnershipTarget(for: sourcePanelId) else { return false }
+        return openURLInSidePane(url, from: target.containerPanelID, keep: false, focus: false) != nil
     }
 }

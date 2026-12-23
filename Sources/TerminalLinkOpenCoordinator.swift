@@ -237,14 +237,32 @@ struct TerminalLinkOpenCoordinator {
             )
         }
 
-        guard container.deferTerminalFileLinkOpen(
+        guard deferFileLink(
+            fileURL.path,
+            preview: request.opensPreview,
             sourcePanelId: sourcePanelId,
-            filePath: fileURL.path,
+            container: container,
             fallback: { [self] in _ = openExternally(fileURL, reason: "cmux file route fallback") }
         ) else {
             return openExternally(fileURL, reason: unavailableReason)
         }
         return true
+    }
+
+    private func deferFileLink(
+        _ filePath: String,
+        preview: Bool,
+        sourcePanelId: UUID,
+        container: any TerminalLinkOpenContainer,
+        fallback: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool {
+        preview
+            ? container.deferTerminalFileLinkPreview(
+                sourcePanelId: sourcePanelId, filePath: filePath, fallback: fallback
+            )
+            : container.deferTerminalFileLinkOpen(
+                sourcePanelId: sourcePanelId, filePath: filePath, fallback: fallback
+            )
     }
 
     private func deferHTMLFileOpen(
@@ -281,7 +299,8 @@ struct TerminalLinkOpenCoordinator {
             if TerminalHTMLFileBrowserAction(defaults: self.defaults).open(
                 fileURL: fileURL,
                 sourcePanelId: sourcePanelId,
-                container: currentContainer
+                container: currentContainer,
+                preview: request.opensPreview
             ) {
                 return
             }
@@ -290,9 +309,11 @@ struct TerminalLinkOpenCoordinator {
                 "link.openURL local HTML browser open failed, using file fallback " +
                 "surfaceId=\(sourcePanelId) url=\(browserURL)"
             )
-            if currentContainer.deferTerminalFileLinkOpen(
+            if self.deferFileLink(
+                fileURL.path,
+                preview: request.opensPreview,
                 sourcePanelId: sourcePanelId,
-                filePath: fileURL.path,
+                container: currentContainer,
                 fallback: externalFallback
             ) {
                 return
@@ -352,7 +373,9 @@ struct TerminalLinkOpenCoordinator {
         deferOperation { [self] in
             let currentContainer = self.containerResolver(request.sourceWorkspaceId, sourcePanelId)
             let openedInBrowser = BrowserAvailabilitySettings.isEnabled(defaults: self.defaults)
-                && currentContainer?.openTerminalBrowserLink(url: url, sourcePanelId: sourcePanelId) == true
+                && (request.opensPreview
+                    ? currentContainer?.previewTerminalBrowserLink(url: url, sourcePanelId: sourcePanelId)
+                    : currentContainer?.openTerminalBrowserLink(url: url, sourcePanelId: sourcePanelId)) == true
             if openedInBrowser { return }
             self.log("link.openURL embedded open failed, opening externally host=\(host) surfaceId=\(sourcePanelId) url=\(url)")
             if !self.openExternally(externalURL, reason: "embedded open failed") { NSSound.beep() }

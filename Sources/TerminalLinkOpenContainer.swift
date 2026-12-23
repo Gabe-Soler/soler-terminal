@@ -22,6 +22,16 @@ protocol TerminalLinkOpenContainer: AnyObject {
 
     @discardableResult
     func openTerminalBrowserLink(url: URL, sourcePanelId: UUID, focus: Bool) -> Bool
+
+    /// Opens a page as a replaceable preview without moving the keyboard.
+    func previewTerminalBrowserLink(url: URL, sourcePanelId: UUID) -> Bool
+
+    /// Opens a file as a replaceable preview without moving the keyboard.
+    func deferTerminalFileLinkPreview(
+        sourcePanelId: UUID,
+        filePath: String,
+        fallback: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool
 }
 
 struct CloudTerminalLinkTarget: Sendable, Equatable {
@@ -33,5 +43,17 @@ extension TerminalLinkOpenContainer {
 
     func openTerminalBrowserLink(url: URL, sourcePanelId: UUID) -> Bool {
         openTerminalBrowserLink(url: url, sourcePanelId: sourcePanelId, focus: true)
+    }
+
+    func previewTerminalBrowserLink(url: URL, sourcePanelId: UUID) -> Bool {
+        openTerminalBrowserLink(url: url, sourcePanelId: sourcePanelId, focus: false)
+    }
+
+    func deferTerminalFileLinkPreview(
+        sourcePanelId: UUID,
+        filePath: String,
+        fallback: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool {
+        deferTerminalFileLinkOpen(sourcePanelId: sourcePanelId, filePath: filePath, fallback: fallback)
     }
 }

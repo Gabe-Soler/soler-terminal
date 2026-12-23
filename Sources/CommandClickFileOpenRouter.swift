@@ -17,11 +17,12 @@ enum CommandClickFileOpenRouter {
         workspace: Workspace,
         sourcePanelId: UUID,
         filePath: String,
+        preview: Bool = false,
         defaults: UserDefaults = .standard
     ) -> Bool {
         let store = FileRouteSettingsStore(defaults: defaults)
         if store.shouldRouteMarkdown(path: filePath),
-           workspace.openOrFocusMarkdownSplit(from: sourcePanelId, filePath: filePath) != nil {
+           workspace.openFileInSidePane(filePath, from: sourcePanelId, keep: !preview, focus: !preview) != nil {
             return true
         }
 
@@ -32,12 +33,13 @@ enum CommandClickFileOpenRouter {
         if TerminalHTMLFileBrowserAction(defaults: defaults).open(
             fileURL: URL(fileURLWithPath: filePath),
             sourcePanelId: sourcePanelId,
-            container: workspace
+            container: workspace,
+            preview: preview
         ) {
             return true
         }
 
-        return workspace.openOrFocusFilePreviewSplit(from: sourcePanelId, filePath: filePath) != nil
+        return workspace.openFileInSidePane(filePath, from: sourcePanelId, keep: !preview, focus: !preview) != nil
     }
 
     /// Resolve the working directory for a terminal surface, preferring the
@@ -78,6 +80,7 @@ enum CommandClickFileOpenRouter {
         preferredWorkspaceId: UUID,
         surfaceId: UUID,
         filePath: String,
+        preview: Bool = false,
         defaults: UserDefaults = .standard,
         fallback: (@MainActor @Sendable () -> Void)? = nil
     ) {
@@ -98,6 +101,7 @@ enum CommandClickFileOpenRouter {
                 workspace: resolvedWorkspace,
                 sourcePanelId: surfaceId,
                 filePath: filePath,
+                preview: preview,
                 defaults: defaults
             ) {
                 return

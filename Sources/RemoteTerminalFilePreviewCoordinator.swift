@@ -109,6 +109,7 @@ final class RemoteTerminalFilePreviewCoordinator {
                     workspace: workspace,
                     sourcePanelId: sourcePanelID,
                     filePath: localURL.path,
+                    preview: true,
                     defaults: self.defaults
                 )
                 #if DEBUG

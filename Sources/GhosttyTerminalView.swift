@@ -3716,6 +3716,7 @@ class GhosttyApp {
                     return true
                 }
                 surfaceView.recordCommandClickReleaseRuntimeOutcome(.openURL)
+                request.opensPreview = isTerminalLink && !surfaceView.commandClickKeepsTab
                 return TerminalLinkOpenCoordinator().open(request)
             }
         default:
@@ -3989,6 +3990,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     private var commandClickReleaseRoutingActive = false
     private var commandClickReleaseRuntimeOutcome: TerminalCommandClickReleaseRouter.RuntimeOutcome?
     private var commandClickReleaseCanOpenURL = false
+    /// GMUX: Command-Shift-click opens a kept tab and moves there; Command-click previews.
+    fileprivate private(set) var commandClickKeepsTab = false
     private var terminalPointerGesture = TerminalPointerGestureState()
     var codexActionCommandHovering = false
     private var pressedCodexActionCommand: CodexActionCommand?
@@ -8145,7 +8148,10 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     }
 
     private func mouseModsFromFlags(_ flags: NSEvent.ModifierFlags) -> ghostty_input_mods_e {
-        cmuxGhosttyMouseModsFromFlags(modifierFlagsRawValue: flags.rawValue)
+        // Ghostty opens links only for exactly Command, and treats Shift as
+        // "extend selection". GMUX uses Command-Shift-click for a kept tab.
+        let effectiveFlags = flags.contains(.command) ? flags.subtracting(.shift) : flags
+        return cmuxGhosttyMouseModsFromFlags(modifierFlagsRawValue: effectiveFlags.rawValue)
     }
 
     /// Consumed mods are modifiers that were used for text translation.
@@ -8804,6 +8810,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         runtimeOutcome: TerminalCommandClickReleaseRouter.RuntimeOutcome,
         resolution: WordPathResolution?
     ) {
+        commandClickKeepsTab = modifierFlags.contains(.shift)
         beginCommandClickReleaseRouting(linkActivationAuthorized: linkActivationAuthorized)
         let consumed = sendGhosttyMouseButton(
             surface,
@@ -9330,7 +9337,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
            CommandClickFileOpenRouter.openInCmux(
                workspace: workspace,
                sourcePanelId: termSurface.id,
-               filePath: resolution.path
+               filePath: resolution.path,
+               preview: !commandClickKeepsTab
            ) {
             return resolution
         }
@@ -9371,7 +9379,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         case .ignore:
             return
         case .open(let reference):
-            openGitHubReference(reference)
+            openGitHubReference(reference, preview: !commandClickKeepsTab)
             return
         case .resolveRepository:
             break
@@ -9388,6 +9396,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         // would split the wrong one.
         let clickedPanelId = termSurface.id
         let clickedWorkspaceId = tabId
+        let opensPreview = !commandClickKeepsTab
 
         Task { @MainActor [weak self] in
             let slug = await GitHubRepositorySlugCache.shared.slug(forDirectory: cwd)
@@ -9399,14 +9408,14 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
                       column: column,
                       repositorySlug: slug
                   ) else { return }
-            self.openGitHubReference(reference)
+            self.openGitHubReference(reference, preview: opensPreview)
         }
     }
 
     /// Routes a resolved GitHub reference through the shared terminal-link
     /// policy, so it honors the same embedded-browser and host settings as any
     /// other link in the pane.
-    private func openGitHubReference(_ reference: TerminalGitHubReference) {
+    private func openGitHubReference(_ reference: TerminalGitHubReference, preview: Bool) {
         guard let termSurface = terminalSurface else { return }
 #if DEBUG
         cmuxDebugLog(
@@ -9418,7 +9427,8 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
                 rawValue: reference.url.absoluteString,
                 sourceWorkspaceId: tabId,
                 sourcePanelId: termSurface.id,
-                workingDirectory: nil
+                workingDirectory: nil,
+                opensPreview: preview
             )
         )
     }

@@ -2479,12 +2479,12 @@ struct ContentView: View {
             openFilePreviewFromSidebar(filePath: filePath)
             return
         }
-        guard let paneId = workspace.bonsplitController.focusedPaneId ?? workspace.bonsplitController.allPaneIds.first else {
+        guard let sourcePanelId = workspace.focusedPanelId ?? workspace.panels.keys.first else {
             return
         }
         sidebarSelectionState.selection = .tabs
         ExplorerFileOpenCoordinator(state: state).open(
-            path: filePath, workspace: workspace, pane: paneId, pin: pin, focus: true
+            path: filePath, workspace: workspace, from: sourcePanelId, pin: pin, focus: true
         )
     }
 
@@ -2496,12 +2496,12 @@ struct ContentView: View {
         state: ExplorerColumnState
     ) {
         guard let workspace = tabManager.selectedWorkspace,
-              let paneId = workspace.bonsplitController.focusedPaneId ?? workspace.bonsplitController.allPaneIds.first else {
+              let sourcePanelId = workspace.focusedPanelId ?? workspace.panels.keys.first else {
             return
         }
         sidebarSelectionState.selection = .tabs
         ExplorerFileOpenCoordinator(state: state).openCommitDiff(
-            repositoryRoot: repositoryRoot, commit: commit, change: change, workspace: workspace, pane: paneId
+            repositoryRoot: repositoryRoot, commit: commit, change: change, workspace: workspace, from: sourcePanelId
         )
     }
 

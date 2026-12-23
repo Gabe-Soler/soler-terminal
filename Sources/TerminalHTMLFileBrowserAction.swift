@@ -23,9 +23,13 @@ struct TerminalHTMLFileBrowserAction {
     func open(
         fileURL: URL,
         sourcePanelId: UUID,
-        container: any TerminalLinkOpenContainer
+        container: any TerminalLinkOpenContainer,
+        preview: Bool = false
     ) -> Bool {
         guard let browserURL = browserURL(for: fileURL) else { return false }
+        if preview {
+            return container.previewTerminalBrowserLink(url: browserURL, sourcePanelId: sourcePanelId)
+        }
         return container.openTerminalBrowserLink(
             url: browserURL,
             sourcePanelId: sourcePanelId
