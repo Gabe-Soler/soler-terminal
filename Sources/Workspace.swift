@@ -13673,7 +13673,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         insertFirst: Bool,
         filePath: String
     ) -> (any Panel)? {
-        if MarkdownPanelFileLinkResolver.isMarkdownPathLike(filePath) {
+        if MarkdownPanelFileLinkResolver.isMarkdownFilePath(filePath) {
             return splitPaneWithMarkdown(
                 targetPane: paneId,
                 orientation: orientation,

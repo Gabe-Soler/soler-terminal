@@ -104,7 +104,7 @@ extension Workspace {
             case .pane(let pane):
                 return openFileSurfaces(inPane: pane, filePaths: [path], focus: focus, targetIndex: index).first
             case .split(let source):
-                if MarkdownPanelFileLinkResolver.isMarkdownPathLike(path) {
+                if MarkdownPanelFileLinkResolver.isMarkdownFilePath(path) {
                     return newMarkdownSplit(from: panelId, orientation: .horizontal, filePath: path, focus: focus)
                 }
                 let pathExtension = (path as NSString).pathExtension.lowercased()
