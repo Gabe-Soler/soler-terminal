@@ -1,4 +1,4 @@
-import { ORCHESTRATOR_SESSION_ID, orchestratorLaunch } from "./orchestrator";
+import { ORCHESTRATOR_SESSION_ID, OrchestratorNews, orchestratorLaunch } from "./orchestrator";
 import { initializeAgentPath } from "./path-environment";
 import type {
   Adapter,
@@ -448,6 +448,8 @@ function createSession(
   return sess;
 }
 
+let orchestratorNews: OrchestratorNews | undefined;
+
 /** The orchestrator is one ongoing chat, so asking again returns the same session. */
 export function openOrchestratorSession(): Session {
   const open = sessions.get(ORCHESTRATOR_SESSION_ID);
@@ -458,6 +460,7 @@ export function openOrchestratorSession(): Session {
   sess.events = launch.history();
   capSessionEvents(sess);
   refreshSession(sess);
+  orchestratorNews = new OrchestratorNews(() => sess.status === "running", (text) => sendPrompt(sess, text));
   return sess;
 }
 
@@ -2461,6 +2464,10 @@ export function handleSessionMessage(ws: Bun.ServerWebSocket<WsData>, msg: any) 
       if (!sess || !prompt) return;
       const requestId = typeof msg.requestId === "string" && msg.requestId ? msg.requestId : crypto.randomUUID();
       sendPrompt(sess, prompt, requestId);
+      break;
+    }
+    case "typing": {
+      if (msg.sessionId === ORCHESTRATOR_SESSION_ID) orchestratorNews?.typed();
       break;
     }
     case "subscribe": {

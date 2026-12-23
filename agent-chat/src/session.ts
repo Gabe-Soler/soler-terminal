@@ -282,6 +282,7 @@ export interface SessionState {
   /** Sends a reply, returning false when the WebSocket is not ready. */
   reply(text: string): boolean;
   stop(): void;
+  typing(): void;
   /** Focuses the terminal pane behind a terminal chat view. */
   focusTerminal(): void;
   setOption(id: string, value: OptionValue): void;
@@ -412,6 +413,7 @@ export function useSession(): SessionState {
   const pendingForkRequestRef = useRef<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const sessionIdRef = useRef<string | null>(routedSessionId);
+  const lastTypingRef = useRef(0);
   const pendingFileDiffRequestsRef = useRef(new Map<string, { sessionId: string; key: string; timer: number }>());
   const pendingStartRef = useRef<{
     requestId: string;
@@ -901,6 +903,12 @@ export function useSession(): SessionState {
   const focusTerminal = useCallback(() => {
     if (sessionIdRef.current) sendRaw({ op: "focus-terminal", sessionId: sessionIdRef.current });
   }, [sendRaw]);
+  /** Lets the orchestrator hold its news back while the user is writing. */
+  const typing = useCallback(() => {
+    if (sessionIdRef.current !== "orchestrator" || Date.now() - lastTypingRef.current < 1_000) return;
+    lastTypingRef.current = Date.now();
+    sendRaw({ op: "typing", sessionId: sessionIdRef.current });
+  }, [sendRaw]);
   const stop = useCallback(() => {
     const pending = pendingStartRef.current;
     if (pending) {
@@ -1023,6 +1031,7 @@ export function useSession(): SessionState {
     compose,
     reply,
     stop,
+    typing,
     focusTerminal,
     setOption,
     fork,

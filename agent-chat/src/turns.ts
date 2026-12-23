@@ -120,6 +120,10 @@ export function summarizeTurnActivity(blocks: Block[]): string {
       other++;
       continue;
     }
+    if (block.name.startsWith("mcp__")) {
+      tools++;
+      continue;
+    }
     const shell = isShellCommandTool(block.name);
     if (shell) commands++;
     const text = `${block.name} ${block.detail ?? ""}`.toLowerCase();
@@ -144,6 +148,7 @@ export function activityRowLabel(block: Block): string {
   if (block.kind === "tool") {
     const name = block.name || "tool";
     const detail = block.detail ? ` ${block.detail}` : "";
+    if (name.startsWith("mcp__")) return `Used ${(name.split("__").pop() || name).replaceAll("_", " ")}${detail}`;
     const lower = `${name}${detail}`.toLowerCase();
     if (/\b(rg|grep|search)\b/.test(lower)) return `Searched ${detail.trim() || name}`;
     if (/\b(read|cat|sed|nl|open)\b/.test(lower)) return `Read ${detail.trim() || name}`;

@@ -15,6 +15,7 @@ bun run open    # from a terminal inside Soler
 - **Project list:** edit nicknames and descriptions in `projects.yaml` whenever you like. Scanning again adds new repos and marks missing ones, and leaves the rest alone.
 - **Role:** `CLAUDE.md` in the orchestrator's folder is yours to edit. `setup` never replaces it.
 - **Restarts:** run `bun run open` again after restarting Soler or editing the role. The conversation carries on, in a new pane.
+- **News:** the chat tells you when a worker finishes, needs an answer or stops unexpectedly. It waits until you've stopped typing, and only reports workers it started.
 - **Approvals:** workers use your normal Claude settings, so in auto mode most tasks run without asking. The orchestrator checks with you before anything risky.
 
 ## What the code enforces

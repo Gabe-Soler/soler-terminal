@@ -264,4 +264,10 @@ if (agentMessageLabel("a$&b", ["en"]) !== "Message from a$&b") {
   throw new Error(`sender label mangled: ${agentMessageLabel("a$&b", ["en"])}`);
 }
 
+// An MCP tool's arguments are prose, so words like "write" or "read" in them mean nothing.
+const mcpTool = { ...claudeTurn.find((block) => block.kind === "tool")!, name: "mcp__soler-orchestrator__send_to_worker", detail: '{"text":"Read the notes, then write a story"}' } as typeof claudeTurn[number];
+const mcpSummary = summarizeTurnActivity([mcpTool]);
+if (mcpSummary !== "Used 1 tool") throw new Error(`unexpected MCP summary: ${mcpSummary}`);
+const mcpLabel = activityRowLabel(mcpTool);
+if (!mcpLabel.startsWith("Used send to worker ")) throw new Error(`unexpected MCP label: ${mcpLabel}`);
 console.log("turn summary and virtualization: OK");

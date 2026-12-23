@@ -95,3 +95,79 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
     },
   };
 }
+
+const TYPING_MS = 4_000;
+const RESTART_MS = 5_000;
+
+/**
+ * Runs the watcher that reports on workers and passes its messages to the chat.
+ * It hears when the chat is free, so it can hold news back while the user is
+ * typing or being answered.
+ */
+export class OrchestratorNews {
+  private proc?: Bun.Subprocess<"pipe", "pipe", "inherit">;
+  private lastTyped = 0;
+  private quiet?: boolean;
+  private held: string[] = [];
+  private stopped = false;
+  private readonly timer: ReturnType<typeof setInterval>;
+
+  constructor(private readonly busy: () => boolean, private readonly send: (text: string) => void, private readonly script = process.env.SOLER_ORCHESTRATOR_WATCH || join(import.meta.dir, "..", "orchestrator", "src", "watch.ts")) {
+    this.start();
+    this.timer = setInterval(() => this.update(), 500);
+  }
+
+  typed() {
+    this.lastTyped = Date.now();
+    this.update();
+  }
+
+  stop() {
+    this.stopped = true;
+    clearInterval(this.timer);
+    this.proc?.kill();
+  }
+
+  private start() {
+    if (this.stopped) return;
+    this.quiet = undefined;
+    const proc = Bun.spawn([process.execPath, this.script], { stdin: "pipe", stdout: "pipe", stderr: "inherit" });
+    this.proc = proc;
+    void (async () => {
+      let buffer = "";
+      const decoder = new TextDecoder();
+      for await (const chunk of proc.stdout) {
+        buffer += decoder.decode(chunk, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) if (line) this.hold(line);
+      }
+    })().catch((err) => console.error("[agent-chat] orchestrator news failed", err));
+    proc.exited.then(() => {
+      if (!this.stopped) setTimeout(() => this.start(), RESTART_MS);
+    });
+  }
+
+  private hold(line: string) {
+    try {
+      const { text } = JSON.parse(line);
+      if (typeof text === "string" && text) this.held.push(text);
+    } catch {
+      console.error("[agent-chat] unreadable orchestrator news");
+    }
+    this.update();
+  }
+
+  private update() {
+    let quiet = !this.busy() && Date.now() - this.lastTyped > TYPING_MS;
+    const next = quiet ? this.held.shift() : undefined;
+    if (next) {
+      this.send(next);
+      quiet = false;
+    }
+    if (quiet === this.quiet || !this.proc || this.proc.exitCode !== null) return;
+    this.quiet = quiet;
+    this.proc.stdin.write(`${JSON.stringify({ quiet })}\n`);
+    this.proc.stdin.flush();
+  }
+}

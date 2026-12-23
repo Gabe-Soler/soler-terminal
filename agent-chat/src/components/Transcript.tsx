@@ -680,6 +680,14 @@ export function AgentMessageRow({ message }: { message: { from: string; body: st
   );
 }
 
+const SOLER_EVENT = "[Soler event]\n";
+
+function UserMessage({ text }: { text: string }) {
+  // News about workers, sent to the orchestrator on the user's behalf but not by them.
+  if (text.startsWith(SOLER_EVENT)) return <div className="msg soler-event">{text.slice(SOLER_EVENT.length)}</div>;
+  return <div className="msg user"><div className="body selectable">{text}</div></div>;
+}
+
 function activityBlockHasDetail(block: Block): boolean {
   switch (block.kind) {
     case "tool":
@@ -906,7 +914,7 @@ function TurnGroupView({
   const live = status === "running" && !group.done;
   return (
     <div className="turn-group">
-      {group.user ? <div className="msg user"><div className="body selectable">{group.user.text}</div></div> : null}
+      {group.user ? <UserMessage text={group.user.text} /> : null}
       {group.messages?.map((message) => <AgentMessageRow key={message.id} message={message} />)}
       {live
         ? group.activity.map((block, i) => (

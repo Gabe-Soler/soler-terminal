@@ -32,14 +32,16 @@ writeFileSync(join(root, "models.json"), JSON.stringify([
   { value: "claude-sonnet-5", resolvedModel: "claude-sonnet-5", displayName: "Sonnet 5", supportedEffortLevels: efforts, supportsAdaptiveThinking: true },
 ]));
 mkdirSync(join(root, "claude"));
+writeFileSync(join(root, "idle.ts"), "for await (const _ of console) {}");
 writeFileSync(join(root, "claude", "settings.json"), JSON.stringify({ model: "opus", effortLevel: "high" }));
 Object.assign(process.env, {
+  SOLER_ORCHESTRATOR_WATCH: join(root, "idle.ts"),
   PATH: `${bin}${delimiter}${process.env.PATH}`, SOLER_ORCHESTRATOR_HOME: home, CLAUDE_CONFIG_DIR: join(root, "claude"),
   ANTHROPIC_API_KEY: "test", ANTHROPIC_AUTH_TOKEN: "test",
 });
 
 const until = async (check: () => boolean, what: string) => {
-  for (let i = 0; i < 200; i++) { if (check()) return; await Bun.sleep(25); }
+  for (let i = 0; i < 300; i++) { if (check()) return; await Bun.sleep(25); }
   throw new Error(`timed out: ${what}`);
 };
 const launches = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : []);
@@ -48,7 +50,7 @@ const valueAfter = (args: string[], flag: string) => args[args.indexOf(flag) + 1
 
 try {
   const { openOrchestratorSession, sendPromptForTest } = await import("../server");
-  const { orchestratorLaunch } = await import("../orchestrator");
+  const { OrchestratorNews, orchestratorLaunch } = await import("../orchestrator");
 
   assert.throws(() => openOrchestratorSession(), /isn't set up/);
   writeFileSync(join(home, ".mcp.json"), "{}");
@@ -95,6 +97,32 @@ try {
   const shown = JSON.stringify(orchestratorLaunch().history());
   assert.match(shown, /hello/);
   assert.match(shown, /hi there/);
+
+  // News waits until nobody is typing and no reply is being written, and is said once.
+  const sent: string[] = [];
+  const heard = join(root, "heard");
+  writeFileSync(join(root, "watch.ts"), `
+    let told = false;
+    for await (const line of console) {
+      require("node:fs").appendFileSync(${JSON.stringify(heard)}, line + "\\n");
+      if (!told) { told = true; console.log(JSON.stringify({ text: "[Soler event]\\nalpha finished." })); }
+    }
+    require("node:fs").appendFileSync(${JSON.stringify(heard)}, "closed\\n");`);
+  let busy = true;
+  const news = new OrchestratorNews(() => busy, (text) => sent.push(text), join(root, "watch.ts"));
+  await until(() => existsSync(heard), "watcher hears the chat is busy");
+  assert.equal(readFileSync(heard, "utf8").trim(), '{"quiet":false}');
+  await Bun.sleep(700);
+  assert.deepEqual(sent, [], "not while a reply is being written");
+  news.typed();
+  busy = false;
+  await Bun.sleep(1_200);
+  assert.deepEqual(sent, [], "not while the user is typing");
+  await until(() => sent.length === 1, "news arrives once it's quiet");
+  assert.equal(sent[0], "[Soler event]\nalpha finished.");
+  await until(() => readFileSync(heard, "utf8").includes('{"quiet":true}'), "watcher hears the chat is free");
+  assert.equal(sent.length, 1);
+  news.stop();
 
   // The next message after the process goes away resumes the same chat.
   await sess.adapter.setOption(sess, "model", "claude-sonnet-5-6");
