@@ -7,6 +7,11 @@ extension AppDelegate {
         preferredRegisteredMainWindowContext(preferredWindow: preferredWindow)?.explorerColumnState
     }
 
+    /// The Explorer column of the window that owns a workspace.
+    func explorerColumnState(forWorkspaceId workspaceId: UUID) -> ExplorerColumnState? {
+        tabManagerFor(tabId: workspaceId).flatMap { mainWindowContext(for: $0)?.explorerColumnState }
+    }
+
     @discardableResult
     func toggleExplorerColumnInActiveMainWindow(preferredWindow: NSWindow? = nil) -> Bool {
         guard let state = explorerColumnState(preferredWindow: preferredWindow) else { return false }
@@ -19,6 +24,17 @@ extension AppDelegate {
     func installExplorerAgentActivityObserverIfNeeded() {
         guard FeedCoordinator.shared.agentToolEventObserver == nil else { return }
         FeedCoordinator.shared.agentToolEventObserver = { event in
+            if event.hookEventName == .userPromptSubmit {
+                if let workspaceId = event.workspaceId.flatMap(UUID.init(uuidString:)),
+                   let state = AppDelegate.shared?.explorerColumnState(forWorkspaceId: workspaceId) {
+                    ExplorerFollowAgent.turnStarted(
+                        workspaceId: workspaceId,
+                        agentPanelId: event.surfaceId.flatMap(UUID.init(uuidString:)),
+                        state: state
+                    )
+                }
+                return
+            }
             guard event.hookEventName == .preToolUse || event.hookEventName == .postToolUse,
                   event.toolName != nil,
                   let workspaceRaw = event.workspaceId,

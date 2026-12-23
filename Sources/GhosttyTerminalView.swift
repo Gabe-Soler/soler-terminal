@@ -9109,10 +9109,12 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         guard visibleRow >= 0, visibleRow < visibleLines.count else { return nil }
 
         let column = max(0, min(cols - 1, viewportOffsetStart % cols))
-        guard let resolution = TerminalPathResolver().resolveVisibleLinePath(
-            visibleLines[visibleRow],
+        guard let resolution = TerminalPathResolver().resolveVisiblePath(
+            lines: visibleLines,
+            row: visibleRow,
             column: column,
-            cwd: cwd
+            cwd: cwd,
+            recentPaths: agentEditedPaths(in: workspace)
         ) else {
             return nil
         }
@@ -9124,7 +9126,17 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         )
     }
 
-    private func visibleWordPathSnapshot(at point: NSPoint, panel: TerminalPanel) -> (line: String, column: Int)? {
+    /// Files agents edited in this workspace, so a bare name they print opens
+    /// even when the file is outside the terminal's folder.
+    private func agentEditedPaths(in workspace: Workspace) -> [String] {
+        AppDelegate.shared?.explorerColumnState(forWorkspaceId: workspace.id)?
+            .attachedStore?.agentActivity.editedPaths(workspaceId: workspace.id) ?? []
+    }
+
+    private func visibleWordPathSnapshot(
+        at point: NSPoint,
+        panel: TerminalPanel
+    ) -> (lines: [String], row: Int, column: Int)? {
         guard let surface else { return nil }
         let size = ghostty_surface_size(surface)
         let rows = max(Int(size.rows), 1)
@@ -9148,7 +9160,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
         guard visibleRow >= 0, visibleRow < visibleLines.count else { return nil }
 
         let column = max(0, min(cols - 1, Int((point.x - xInset) / resolvedCellWidth)))
-        return (visibleLines[visibleRow], column)
+        return (visibleLines, visibleRow, column)
     }
 
     private func resolveVisibleWordPath(
@@ -9159,8 +9171,9 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     ) -> WordPathResolution? {
         guard let panel = wordPathSnapshotTerminalPanel(workspace: workspace, terminalSurface: terminalSurface),
               let snapshot = visibleWordPathSnapshot(at: point, panel: panel),
-              let resolution = TerminalPathResolver().resolveVisibleLinePath(
-                  snapshot.line, column: snapshot.column, cwd: cwd
+              let resolution = TerminalPathResolver().resolveVisiblePath(
+                  lines: snapshot.lines, row: snapshot.row, column: snapshot.column, cwd: cwd,
+                  recentPaths: agentEditedPaths(in: workspace)
               ) else { return nil }
         return makeWordPathResolution(path: resolution.path, source: .snapshot, rawToken: resolution.rawToken)
     }
@@ -9217,7 +9230,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
            workspace.terminalLinkIsRemoteTerminal(terminalSurface.id),
            let panel = workspace.terminalPanel(for: terminalSurface.id),
            let snapshot = visibleWordPathSnapshot(at: resolvedPoint, panel: panel) {
-            let tokens = RemoteTerminalPathResolver().tokens(in: snapshot.line, column: snapshot.column)
+            let tokens = RemoteTerminalPathResolver().tokens(in: snapshot.lines[snapshot.row], column: snapshot.column)
             _ = openRemoteFilePreview(tokens: tokens)
             return nil
         }
@@ -9371,7 +9384,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
               ),
               let snapshot = visibleWordPathSnapshot(at: point, panel: panel) else { return }
 
-        let line = snapshot.line
+        let line = snapshot.lines[snapshot.row]
         let column = snapshot.column
         let policy = TerminalGitHubReferenceClickPolicy()
 

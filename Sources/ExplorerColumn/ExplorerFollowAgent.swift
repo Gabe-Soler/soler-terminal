@@ -4,10 +4,16 @@ import Foundation
 /// Follow-agent mode: every file an agent adds, edits or deletes is listed in
 /// one "Changes" tab beside the agent's terminal, with +/- counts and a live,
 /// collapsible diff per file. One tab per workspace, however many files the
-/// agent touches. Keyboard focus never moves, so typing to the agent is never
-/// interrupted.
+/// agent touches. The tab comes forward at an agent's first edit of a turn, and
+/// then stays wherever the person leaves it. Keyboard focus never moves, so
+/// typing to the agent is never interrupted.
 @MainActor
 enum ExplorerFollowAgent {
+    struct AgentKey: Hashable {
+        let workspaceId: UUID
+        let panelId: UUID?
+    }
+
     static func enqueue(
         path: String,
         agent: String,
@@ -23,17 +29,27 @@ enum ExplorerFollowAgent {
         changes.track(path: path, agent: agent)
 
         // Only open the tab in the workspace the person is looking at; never switch views.
-        if changesPanel(in: workspace, state: state) == nil,
-           workspace.owningTabManager?.selectedTabId == workspace.id {
-            openChangesPanel(changes, in: workspace, agentPanelId: agentPanelId, state: state)
+        if workspace.owningTabManager?.selectedTabId == workspace.id {
+            if changesPanel(in: workspace, state: state) == nil {
+                openChangesPanel(changes, in: workspace, agentPanelId: agentPanelId, state: state)
+            }
+            let key = AgentKey(workspaceId: workspace.id, panelId: agentPanelId)
+            if !state.followAgentsShownThisTurn.contains(key),
+               let panel = changesPanel(in: workspace, state: state),
+               workspace.revealInSidePaneIfUnattended(panel.id) {
+                state.followAgentsShownThisTurn.insert(key)
+            }
         }
         if let store = state.attachedStore, store.workspaceRootIdentity == workspace.id {
             Task { _ = await store.reveal(path: path) }
         }
     }
 
-    /// Call when a person sends the agent a prompt.
-    static func turnStarted(workspaceId: UUID, agentPanelId: UUID?, state: ExplorerColumnState) {}
+    /// Call when a person sends the agent a prompt: its next edit may bring
+    /// the Changes tab forward again.
+    static func turnStarted(workspaceId: UUID, agentPanelId: UUID?, state: ExplorerColumnState) {
+        state.followAgentsShownThisTurn.remove(AgentKey(workspaceId: workspaceId, panelId: agentPanelId))
+    }
 
     /// The workspace's list, kept even when its tab is closed so reopening it
     /// shows everything the agent has changed so far.
@@ -59,8 +75,7 @@ enum ExplorerFollowAgent {
         return panel
     }
 
-    /// Opens the Changes tab in the workspace's side pane without taking focus
-    /// or covering the tab being read there.
+    /// Adds the Changes tab to the workspace's side pane without taking focus.
     private static func openChangesPanel(
         _ changes: AgentChangesModel,
         in workspace: Workspace,

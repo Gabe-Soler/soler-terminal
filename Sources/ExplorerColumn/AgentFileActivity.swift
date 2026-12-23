@@ -22,10 +22,14 @@ struct AgentFileActivity {
 
     /// Every file edited here, newest first, kept after its mark expires so a
     /// name printed earlier in a chat still opens.
-    func editedPaths(workspaceId: UUID) -> [String] { [] }
+    func editedPaths(workspaceId: UUID) -> [String] { editedPathsByWorkspace[workspaceId] ?? [] }
+    private var editedPathsByWorkspace: [UUID: [String]] = [:]
 
     mutating func record(paths: [String], agent: String, workspaceId: UUID, at now: Date) {
         guard !paths.isEmpty else { return }
+        let repeated = Set(paths)
+        let earlier = (editedPathsByWorkspace[workspaceId] ?? []).filter { !repeated.contains($0) }
+        editedPathsByWorkspace[workspaceId] = Array((paths + earlier).prefix(Self.maximumFilesPerWorkspace))
         var files = filesByWorkspace[workspaceId] ?? [:]
         for path in paths {
             files[path] = Touch(lastAt: now, agent: agent)

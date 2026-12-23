@@ -15,7 +15,7 @@ public import Foundation
 /// file system; tests inject a fake probe. This mirrors
 /// ``TerminalLinkRouter``'s injected `BrowserHostNormalizing` seam.
 public struct TerminalPathResolver: Sendable {
-    private let fileExists: @Sendable (String) -> Bool
+    let fileExists: @Sendable (String) -> Bool
 
     /// Creates a resolver that probes candidate paths through `fileExists`.
     ///

@@ -163,6 +163,18 @@ extension Workspace {
         }
     }
 
+    /// Brings a tab the person didn't ask for to the front of its pane, unless
+    /// that would cover a terminal or the tab they are typing in.
+    ///
+    /// - Returns: Whether the tab is now showing.
+    func revealInSidePaneIfUnattended(_ panelId: UUID) -> Bool {
+        guard let pane = paneId(forPanelId: panelId) else { return false }
+        if bonsplitController.selectedTab(inPane: pane)?.id == surfaceIdFromPanelId(panelId) { return true }
+        guard isDocumentPane(pane), focusedPanelId.flatMap({ paneId(forPanelId: $0) }) != pane else { return false }
+        revealWithoutFocus(panelId)
+        return true
+    }
+
     /// Runs one open through the placement and preview-replacement rules.
     private func openInSidePane(
         from panelId: UUID,

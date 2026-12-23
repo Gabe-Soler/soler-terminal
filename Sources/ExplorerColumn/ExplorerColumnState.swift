@@ -66,6 +66,8 @@ final class ExplorerColumnState {
     @ObservationIgnored var followChangesByWorkspace: [UUID: AgentChangesModel] = [:]
     /// The panel showing each workspace's Changes tab.
     @ObservationIgnored var followChangesPanelIdByWorkspace: [UUID: UUID] = [:]
+    /// Agents whose edits have already brought the Changes tab forward this turn.
+    @ObservationIgnored var followAgentsShownThisTurn: Set<ExplorerFollowAgent.AgentKey> = []
 
     /// Whether the person wants the column shown.
     var isVisible: Bool {
