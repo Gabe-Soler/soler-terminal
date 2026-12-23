@@ -43,3 +43,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .s-code .g-btn { position: absolute; top: 14px; right: 14px; background: var(--g-container-higher); }
 .s-js-only { display: none !important; } .s-js .s-js-only { display: inline-flex !important; }
 @media (max-width: 767px) { .s-code pre { padding: 64px 20px 20px; } .g-table th, .g-table td { white-space: normal; } }
+
+/* Command Mode: the demo, then what it shows */
+.s-beta { vertical-align: middle; margin-left: 6px; letter-spacing: 0; }
+.s-video { display: block; width: 100%; height: auto; border-radius: var(--g-r-lg); background: #0b0b10; }
+.s-points { margin-top: var(--g-space-8); }
+.s-points p { margin-top: var(--g-space-2); color: var(--g-on-surface-variant); }
