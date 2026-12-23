@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Consent } from "../src/consent.ts";
 import { Orchestrator } from "../src/orchestrator.ts";
-import type { FeedItem, SessionState, Soler } from "../src/soler.ts";
+import type { FeedItem, SessionState, Soler, SolerSession } from "../src/soler.ts";
 import type { Entry } from "../src/transcript.ts";
 
 const RULE = "─".repeat(80);
@@ -20,7 +20,7 @@ export function setup() {
   writeFileSync(registryFile, `version: 1\nprojects:\n  - id: alpha\n    path: ${dir}/alpha\n    nicknames: [my site]\n    description: First\n  - id: beta\n    path: ${dir}/beta\n    nicknames: [my site, second]\n    description: Second\n  - id: gone\n    path: ${dir}/gone\n    nicknames: []\n    description: Missing\n`);
 
   const world = {
-    dir, registryFile, clock: 1_000_000, panes: [] as Pane[], items: [] as FeedItem[], chat: [] as Entry[],
+    dir, registryFile, clock: 1_000_000, panes: [] as Pane[], items: [] as FeedItem[], helpers: [] as SolerSession[], chat: [] as Entry[],
     calls: [] as string[], created: [] as { cwd: string; command: string; title: string }[],
     onStart: (_pane: Pane) => {},
     onSleep: () => {},
@@ -51,7 +51,7 @@ export function setup() {
       return { workspaceId: pane.workspaceId, surfaceId: pane.surfaceId };
     },
     async closeWorkspace(id) { world.calls.push(`close ${id}`); world.panes = world.panes.filter((p) => p.workspaceId !== id); },
-    async sessions() { return world.panes.filter((p) => p.sessionId).map((p) => ({ sessionId: p.sessionId, workspaceId: p.workspaceId, surfaceId: p.surfaceId, state: p.state, alive: p.alive, lastActivity: world.clock, transcriptPath: p.sessionId })); },
+    async sessions() { return world.panes.filter((p) => p.sessionId).map((p) => ({ sessionId: p.sessionId, workspaceId: p.workspaceId, surfaceId: p.surfaceId, state: p.state, alive: p.alive, lastActivity: world.clock, transcriptPath: p.sessionId })).concat(world.helpers); },
     async workspaceOf(surfaceId) { const p = world.panes.find((q) => q.surfaceId === surfaceId); return p ? { workspaceId: p.workspaceId, surfaceIds: [p.surfaceId, ...p.extraSurfaces] } : null; },
     async screen(_w, surfaceId) { return world.panes.find((p) => p.surfaceId === surfaceId)!.screen; },
     async send(id, text) { world.calls.push(`send ${id} ${text}`); world.onSend(bySession(id), text); },

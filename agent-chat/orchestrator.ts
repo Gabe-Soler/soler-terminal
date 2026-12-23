@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseTranscriptText } from "./adapters/transcript";
 import { claudeProjectSlug } from "./transcript-sources";
-import type { AgentEvent } from "./types";
+import type { AgentEvent, OptionValue } from "./types";
 
 export const ORCHESTRATOR_SESSION_ID = "orchestrator";
 const SESSION_ID = /^[0-9a-f-]{36}$/i;
@@ -17,6 +17,23 @@ export interface OrchestratorLaunch {
   /** Remembers Claude's session ID, so the chat continues after a restart. */
   started(sessionId: unknown): void;
   history(): AgentEvent[];
+  /** The model and effort to run: the last ones picked here, else the user's Claude Code settings. */
+  options(): { model: string; effort: string };
+  picked(id: string, value: OptionValue): void;
+}
+
+function readJson(file: string): any {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function writeState(file: string, value: unknown) {
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+  renameSync(`${file}.tmp`, file);
 }
 
 export function orchestratorLaunch(env: Record<string, string | undefined> = process.env): OrchestratorLaunch {
@@ -24,15 +41,13 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
   const mcpConfig = join(cwd, ".mcp.json");
   if (!existsSync(mcpConfig)) throw new Error("the orchestrator isn't set up; run `bun run setup` in orchestrator/");
   const file = join(cwd, "state", "session.json");
-  const transcript = (id: string) => join(env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects", claudeProjectSlug(cwd), `${id}.jsonl`);
+  const optionsFile = join(cwd, "state", "options.json");
+  const claudeHome = env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
+  const transcript = (id: string) => join(claudeHome, "projects", claudeProjectSlug(cwd), `${id}.jsonl`);
   const saved = (): string | undefined => {
-    try {
-      const id = JSON.parse(readFileSync(file, "utf8")).sessionId;
-      // Claude exits at once if asked to resume a chat whose log is gone.
-      return typeof id === "string" && SESSION_ID.test(id) && existsSync(transcript(id)) ? id : undefined;
-    } catch {
-      return undefined;
-    }
+    const id = readJson(file).sessionId;
+    // Claude exits at once if asked to resume a chat whose log is gone.
+    return typeof id === "string" && SESSION_ID.test(id) && existsSync(transcript(id)) ? id : undefined;
   };
   return {
     cwd,
@@ -54,9 +69,19 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
     },
     started(sessionId) {
       if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) return;
-      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-      writeFileSync(`${file}.tmp`, `${JSON.stringify({ sessionId })}\n`, { mode: 0o600 });
-      renameSync(`${file}.tmp`, file);
+      writeState(file, { sessionId });
+    },
+    options() {
+      const mine = readJson(join(claudeHome, "settings.json"));
+      const chosen = readJson(optionsFile);
+      const text = (...values: unknown[]) => values.find((value): value is string => typeof value === "string" && value !== "");
+      return {
+        model: text(chosen.model, mine.model)?.replace(/\[1m\]$/i, "") ?? "default",
+        effort: text(chosen.effort, mine.effortLevel) ?? "high",
+      };
+    },
+    picked(id, value) {
+      if (id === "model" || id === "effort") writeState(optionsFile, { ...readJson(optionsFile), [id]: value });
     },
     history() {
       const id = saved();

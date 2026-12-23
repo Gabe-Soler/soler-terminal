@@ -17,12 +17,22 @@ if (args.includes("--strict-mcp-config") && !args.includes("--no-session-persist
 require("node:readline").createInterface({ input: process.stdin }).on("line", (line) => {
   const m = JSON.parse(line);
   const out = (value) => process.stdout.write(JSON.stringify(value) + "\\n");
-  if (m.type === "control_request") return out({ type: "control_response", response: { subtype: "success", request_id: m.request_id, response: { models: [] } } });
-  out({ type: "system", subtype: "init", session_id: ${JSON.stringify(SESSION)}, model: "x", slash_commands: [] });
+  if (m.type === "control_request") return out({ type: "control_response", response: { subtype: "success", request_id: m.request_id, response: { models: JSON.parse(require("node:fs").readFileSync(${JSON.stringify(join(root, "models.json"))}, "utf8")) } } });
+  out({ type: "system", subtype: "init", session_id: ${JSON.stringify(SESSION)}, model: process.env.FAKE_MODEL || "claude-opus-5-6", slash_commands: [] });
   out({ type: "result", subtype: "success", session_id: ${JSON.stringify(SESSION)}, num_turns: 1 });
 });
 `);
 chmodSync(join(bin, "claude"), 0o755);
+// As Claude Code 2.1.357 reports them: short names, plus the model each one means today.
+const efforts = ["low", "medium", "high", "xhigh", "max"];
+writeFileSync(join(root, "models.json"), JSON.stringify([
+  { value: "default", resolvedModel: "claude-opus-5-6", displayName: "Default (recommended)", supportedEffortLevels: efforts, supportsAdaptiveThinking: true },
+  { value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6", supportedEffortLevels: efforts, supportsAdaptiveThinking: true },
+  { value: "sonnet", resolvedModel: "claude-sonnet-5-6", displayName: "Sonnet 5.6", supportedEffortLevels: efforts, supportsAdaptiveThinking: true },
+  { value: "claude-sonnet-5", resolvedModel: "claude-sonnet-5", displayName: "Sonnet 5", supportedEffortLevels: efforts, supportsAdaptiveThinking: true },
+]));
+mkdirSync(join(root, "claude"));
+writeFileSync(join(root, "claude", "settings.json"), JSON.stringify({ model: "opus", effortLevel: "high" }));
 Object.assign(process.env, {
   PATH: `${bin}${delimiter}${process.env.PATH}`, SOLER_ORCHESTRATOR_HOME: home, CLAUDE_CONFIG_DIR: join(root, "claude"),
   ANTHROPIC_API_KEY: "test", ANTHROPIC_AUTH_TOKEN: "test",
@@ -33,6 +43,7 @@ const until = async (check: () => boolean, what: string) => {
   throw new Error(`timed out: ${what}`);
 };
 const launches = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : []);
+const option = (sess: any, id: string) => sess.events.findLast((e: any) => e.kind === "options")?.options.find((o: any) => o.id === id);
 const valueAfter = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
 
 try {
@@ -58,7 +69,15 @@ try {
   assert.equal(valueAfter(first.args, "--setting-sources"), "project");
   assert.equal(valueAfter(first.args, "--permission-mode"), "default");
   assert.equal(first.args.includes("--resume"), false);
-  assert.equal(first.args.includes("--model"), false, "Claude Code's own default model");
+  // What it runs is what the user's own Claude Code uses, and the picker says so.
+  assert.equal(valueAfter(first.args, "--model"), "opus");
+  assert.equal(valueAfter(first.args, "--effort"), "high");
+  await until(() => option(sess, "model")?.value === "claude-opus-5-6", "model label");
+  assert.deepEqual(option(sess, "model").choices.map((c: any) => [c.value, c.label]), [
+    ["claude-opus-5-6", "Claude Opus 5.6"], ["claude-sonnet-5-6", "Claude Sonnet 5.6"], ["claude-sonnet-5", "Claude Sonnet 5"],
+  ]);
+  assert.equal(option(sess, "effort").value, "high");
+  for (const id of ["permissionMode", "thinking", "context"]) assert.equal(option(sess, id), undefined, `${id} would have no effect`);
 
   // The client can't loosen it or copy it.
   await assert.rejects(sess.adapter.setOption(sess, "permissionMode", "bypassPermissions"), /fixed/);
@@ -78,10 +97,16 @@ try {
   assert.match(shown, /hi there/);
 
   // The next message after the process goes away resumes the same chat.
+  await sess.adapter.setOption(sess, "model", "claude-sonnet-5-6");
+  await sess.adapter.setOption(sess, "effort", "low");
+  assert.deepEqual(orchestratorLaunch().options(), { model: "claude-sonnet-5-6", effort: "low" }, "a choice outlasts a restart");
   sess.adapter.dispose(sess);
   sendPromptForTest(sess, "again");
   await until(() => launches().length === 2, "second launch");
   assert.equal(valueAfter(launches()[1].args, "--resume"), SESSION);
+  assert.equal(valueAfter(launches()[1].args, "--model"), "claude-sonnet-5-6");
+  // If Claude Code runs something else anyway, the picker follows it.
+  await until(() => option(sess, "model")?.value === "claude-opus-5-6", "label follows the running model");
   sess.adapter.dispose(sess);
   console.log("orchestrator launch, resume and history assertions passed");
 } finally {

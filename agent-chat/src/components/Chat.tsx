@@ -220,7 +220,7 @@ export function Chat() {
           ) : (
             <StatusRow
               provider={session?.provider ?? "agent"}
-              providers={providers}
+              providers={session?.id === "orchestrator" ? providers.filter((p) => p.id === "claude") : providers}
               allProviderOptions={allProviderOptions}
               loadingProviderIds={loadingProviderIds}
               onProviderModelChange={switchHarnessModel}

@@ -206,6 +206,23 @@ describe("2. takeover", () => {
     await refused(orchestrator.interruptWorker("alpha"), /typed in/);
   });
 
+  test("a hidden helper session in the pane doesn't hide what the user typed", async () => {
+    const { world, orchestrator, sends } = await idle();
+    const { workspaceId, surfaceId } = world.pane();
+    world.helpers.push({ sessionId: "helper", workspaceId, surfaceId, state: "idle", alive: true, lastActivity: Infinity, transcriptPath: "helper" });
+    expect(await orchestrator.readWorker("alpha")).toMatchObject({ messages: ["Done."] });
+    world.log(world.pane(), "human", "mine");
+    world.finish(world.pane());
+    await refused(orchestrator.sendToWorker("alpha", "More"), /typed in/);
+    expect(sends()).toHaveLength(1);
+  });
+
+  test("asks when the worker's log can't be read", async () => {
+    const { world, orchestrator } = await idle();
+    world.pane().log = [];
+    await refused(orchestrator.sendToWorker("alpha", "More"), /can't tell/);
+  });
+
   test("still knows after a restart", async () => {
     const { world, make } = await idle();
     world.log(world.pane(), "human", "mine");
@@ -285,7 +302,7 @@ describe("4. only registered paths", () => {
   test("the task text never becomes part of the command", async () => {
     const { world, orchestrator, sends } = setup();
     await orchestrator.startWorker("alpha", "$(touch /tmp/x); `id`");
-    expect(world.created[0]?.command).toBe("claude --permission-mode default");
+    expect(world.created[0]?.command).toBe("claude");
     expect(sends()[0]).toContain("$(touch /tmp/x); `id`");
   });
 });

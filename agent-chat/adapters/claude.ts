@@ -71,6 +71,8 @@ interface ClaudeModelMeta {
   efforts: OptionChoice[];
   defaultEffort: string;
   supportsFastMode: boolean;
+  /** Effort sets how much it thinks, so a separate thinking budget does nothing. */
+  adaptiveThinking?: boolean;
   context?: { base: string; extended: string };
 }
 
@@ -189,7 +191,8 @@ function state(sess: SessionCtx): ClaudeState {
     st = {
       nextRequest: 1,
       pending: new Map(),
-      model: normalizeStartModel(stringOption(sess, "model", seededClaudeDefault(sess))),
+      // The orchestrator may name a model by alias; refreshing the options resolves it.
+      model: orchestrator(sess) ? stringOption(sess, "model", "default") : normalizeStartModel(stringOption(sess, "model", seededClaudeDefault(sess))),
       modelChoices: initialChoices,
       modelMeta: initialMeta,
       permissionMode: stringOption(sess, "permissionMode", sess.autoApprove ? "acceptEdits" : "default"),
@@ -251,8 +254,7 @@ function ensureProc(sess: SessionCtx): Bun.Subprocess<"pipe", "pipe", "pipe"> {
   ];
   const launch = orchestrator(sess);
   const apiModel = resolveClaudeModelId(st);
-  // The orchestrator uses Claude Code's own default until someone picks a model.
-  if (apiModel && (!launch || sess.internal.claudeModelPicked)) args.push("--model", apiModel);
+  if (apiModel && apiModel !== "default") args.push("--model", apiModel);
   const fork = sess.internal.claudeFork as { providerSessionId?: string } | undefined;
   if (fork?.providerSessionId) args.push("--resume", fork.providerSessionId, "--fork-session");
   if (launch) args.push(...launch.args());
@@ -365,7 +367,7 @@ async function applyInitialOptions(sess: SessionCtx) {
   if (typeof sess.startOptions.thinking === "string" || st.thinking !== "0") {
     await control(sess, "set_max_thinking_tokens", { max_thinking_tokens: Number(st.thinking) || 0 });
   }
-  if (st.effort && (!orchestrator(sess) || sess.internal.claudeEffortPicked)) {
+  if (st.effort) {
     await control(sess, "apply_flag_settings", { settings: { effortLevel: st.effort } });
   }
   if (typeof sess.startOptions.fastMode === "boolean" || st.fastMode) {
@@ -377,8 +379,6 @@ async function applyInitialOptions(sess: SessionCtx) {
 async function setClaudeOption(sess: SessionCtx, id: string, value: OptionValue) {
   const st = state(sess);
   if (orchestrator(sess) && id === "permissionMode") throw new Error("the orchestrator's permissions are fixed");
-  if (id === "model" || id === "context") sess.internal.claudeModelPicked = true;
-  if (id === "effort") sess.internal.claudeEffortPicked = true;
   switch (id) {
     case "model": {
       if (typeof value !== "string") throw new Error("model must be a string");
@@ -429,6 +429,7 @@ async function setClaudeOption(sess: SessionCtx, id: string, value: OptionValue)
     default:
       throw new Error(`unsupported claude option: ${id}`);
   }
+  orchestrator(sess)?.picked(id, value);
   emitOptions(sess);
 }
 
@@ -440,6 +441,7 @@ async function refreshClaudeOptions(sess: SessionCtx) {
   const catalog = normalizeModelCatalog(res?.models, version);
   st.modelChoices = catalog.choices;
   st.modelMeta = catalog.meta;
+  st.model = claudeAliases.get(st.model) ?? st.model;
   const selected = st.modelChoices.find((choice) => choice.value === st.model);
   if (!selected || selected.disabled) st.model = enabledClaudeDefault(st.modelChoices);
   normalizeContext(st);
@@ -465,7 +467,9 @@ function seedModelChoices(sess: SessionCtx, st: ClaudeState): boolean {
 }
 
 function emitOptions(sess: SessionCtx) {
-  sess.emit({ kind: "options", options: buildOptions(state(sess)), actions: { fork: true, handoff: true } });
+  const fixed = Boolean(orchestrator(sess));
+  const options = buildOptions(state(sess)).filter((option) => !fixed || option.id !== "permissionMode");
+  sess.emit({ kind: "options", options, actions: { fork: !fixed, handoff: !fixed } });
 }
 
 function buildOptions(st: Pick<ClaudeState, "model" | "modelChoices" | "modelMeta" | "permissionMode" | "thinking" | "effort" | "fastMode" | "context">): SessionOption[] {
@@ -473,7 +477,7 @@ function buildOptions(st: Pick<ClaudeState, "model" | "modelChoices" | "modelMet
   const opts: SessionOption[] = [
     { id: "model", label: "Model", kind: "select", value: st.model, choices: st.modelChoices.length ? st.modelChoices : [{ value: defaultClaudeModel(), label: defaultClaudeModel() }] },
     { id: "permissionMode", label: "Mode", kind: "select", value: st.permissionMode, choices: PERMISSION_CHOICES },
-    { id: "thinking", label: "Thinking", kind: "select", value: st.thinking, role: "thinking-budget", choices: THINKING_CHOICES },
+    ...(meta.adaptiveThinking ? [] : [{ id: "thinking", label: "Thinking", kind: "select" as const, value: st.thinking, role: "thinking-budget" as const, choices: THINKING_CHOICES }]),
     { id: "effort", label: "Effort", kind: "select", value: st.effort, role: "effort", choices: meta.efforts },
   ];
   if (meta.context) opts.push({ id: "context", label: "Context", kind: "select", value: st.context, role: "context", choices: CONTEXT_CHOICES });
@@ -516,7 +520,35 @@ function resolveClaudeModelId(st: Pick<ClaudeState, "model" | "modelMeta" | "con
   return st.model;
 }
 
+/** What Claude Code's short names mean today, such as "opus". Empty until it has said. */
+const claudeAliases = new Map<string, string>();
+
+export function claudeCodeListsModels(): boolean {
+  return claudeAliases.size > 0;
+}
+
+/** Newer versions of Claude Code say exactly which model each entry runs, so their list is used as is. */
+function reportedModelCatalog(models: any[]): { choices: OptionChoice[]; meta: Map<string, ClaudeModelMeta> } {
+  const choices: OptionChoice[] = [];
+  const meta = new Map<string, ClaudeModelMeta>();
+  for (const m of models) {
+    const alias = stripOneMillion(String(m?.value ?? "")).base;
+    const value = stripOneMillion(String(m?.resolvedModel ?? alias)).base;
+    if (!value) continue;
+    claudeAliases.set(alias, value);
+    if (alias === "default" || meta.has(value)) continue;
+    const name = String(m.displayName ?? value);
+    const levels: string[] = Array.isArray(m.supportedEffortLevels) ? m.supportedEffortLevels.map(String) : [];
+    const efforts = levels.map((level) => ({ value: level, label: level }));
+    const defaultEffort = validDefaultEffort(efforts, typeof m.defaultEffortLevel === "string" ? m.defaultEffortLevel : "high");
+    choices.push({ value, label: /^claude/i.test(name) ? name : `Claude ${name}`, description: m.description ? String(m.description) : undefined, efforts, defaultEffort });
+    meta.set(value, { efforts, defaultEffort, supportsFastMode: m.supportsFastMode === true, adaptiveThinking: m.supportsAdaptiveThinking === true });
+  }
+  return { choices, meta };
+}
+
 function normalizeModelCatalog(models: any, version: string | null): { choices: OptionChoice[]; meta: Map<string, ClaudeModelMeta> } {
+  if (Array.isArray(models) && models.some((m) => m?.resolvedModel)) return reportedModelCatalog(models);
   const meta = new Map<string, ClaudeModelMeta>();
   const choices: OptionChoice[] = [];
   const covered = new Set<string>();
@@ -623,6 +655,8 @@ function bareClaudeAlias(value: string): string {
 
 function aliasClaudeModel(value: string): string {
   const lower = value.toLowerCase();
+  const reported = claudeAliases.get(lower);
+  if (reported) return reported;
   if (lower === "opus") return "claude-opus-4-8";
   if (lower === "fable") return "claude-fable-5";
   if (lower === "sonnet") return "claude-sonnet-5";
@@ -740,6 +774,13 @@ function handleLine(sess: SessionCtx, line: string) {
         const fork = sess.internal.claudeFork as { providerSessionId?: string } | undefined;
         if (fork && ev.session_id) fork.providerSessionId = ev.session_id;
         sess.emit({ kind: "meta", model: ev.model, providerSessionId: ev.session_id });
+        // Show what's really running, whatever was asked for.
+        const running = stripOneMillion(String(ev.model ?? "")).base;
+        if (running !== st.model && st.modelMeta.has(running)) {
+          st.model = running;
+          normalizeEffort(st);
+          emitOptions(sess);
+        }
         if (st.commands.length) sess.emit({ kind: "commands", trigger: "/", commands: st.commands });
       } else if (ev.subtype === "status" && ev.permissionMode) {
         state(sess).permissionMode = String(ev.permissionMode);

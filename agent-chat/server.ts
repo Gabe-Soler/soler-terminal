@@ -13,7 +13,7 @@ import type {
   SessionOption,
   SessionStatus,
 } from "./types";
-import { claudeAdapter } from "./adapters/claude";
+import { claudeAdapter, claudeCodeListsModels } from "./adapters/claude";
 import { codexAdapter } from "./adapters/codex";
 import { piAdapter } from "./adapters/pi";
 import { makeAcpAdapter } from "./adapters/acp";
@@ -453,7 +453,7 @@ export function openOrchestratorSession(): Session {
   const open = sessions.get(ORCHESTRATOR_SESSION_ID);
   if (open) return open;
   const launch = orchestratorLaunch();
-  const sess = createSession("claude", launch.cwd, false, "Orchestrator", {}, {}, { id: ORCHESTRATOR_SESSION_ID });
+  const sess = createSession("claude", launch.cwd, false, "Orchestrator", launch.options(), {}, { id: ORCHESTRATOR_SESSION_ID });
   sess.internal.orchestrator = launch;
   sess.events = launch.history();
   capSessionEvents(sess);
@@ -1005,7 +1005,8 @@ function isOffLikeEffort(value: string): boolean {
 }
 
 function mergeRemoteModelOptions(provider: string, options: SessionOption[], remote = agentModelCatalog.provider(provider)): SessionOption[] {
-  if (!remote) return options;
+  // Claude Code knows which models it can run; the remote list can lag behind it.
+  if (!remote || (provider === "claude" && claudeCodeListsModels())) return options;
   const model = options.find((option) => option.id === "model" && option.kind === "select");
   const binary = new Map((model?.choices ?? []).map((choice) => [choice.value, choice]));
   const choices: import("./types").OptionChoice[] = remote.models.map((entry) => {

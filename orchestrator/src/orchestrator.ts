@@ -44,8 +44,10 @@ interface View {
   state: State;
 }
 
-const CLAUDE = "claude --permission-mode default";
-const TASK_RULES = "Don't commit, push, deploy or delete anything unless this message asks for it.";
+/** The user's own Claude setup, including how much it does without asking. */
+const CLAUDE = "claude";
+const TASK_RULES = "Don't commit, push, deploy or delete anything unless this message asks for it. "
+  + "If the job turns out to need something risky or hard to undo that this message doesn't mention, stop before doing it and say what it is and what could go wrong.";
 const START_TIMEOUT_MS = 20_000;
 const CONFIRM_TIMEOUT_MS = 8_000;
 const JUST_SENT_MS = 20_000;
@@ -195,7 +197,7 @@ export class Orchestrator {
     const { worker, session, entries } = view;
     if (worker.sessionId && session && session.sessionId !== worker.sessionId) return `The user started a different conversation in ${worker.id}.`;
     const start = worker.seen ? entries.findIndex((entry) => entry.id === worker.seen) + 1 : 0;
-    if (worker.seen && start === 0) return `You can't tell whether the user has typed in ${worker.id}.`;
+    if ((worker.seen && start === 0) || (session && worker.sent.length && !entries.length)) return `You can't tell whether the user has typed in ${worker.id}.`;
     const sent = worker.sent.map(normalize);
     let interrupts = worker.interrupts;
     for (const entry of entries.slice(start)) {
@@ -331,7 +333,8 @@ export class Orchestrator {
     if (!place) return null;
     const session = sessions
       .filter((s) => s.surfaceId === worker.surfaceId && s.alive && s.state !== "ended")
-      .sort((a, b) => b.lastActivity - a.lastActivity)[0];
+      // Claude Code sometimes runs a short helper session in the same pane, so the known one comes first.
+      .sort((a, b) => Number(b.sessionId === worker.sessionId) - Number(a.sessionId === worker.sessionId) || b.lastActivity - a.lastActivity)[0];
     const [entries, screen] = await Promise.all([
       session ? this.deps.transcript(session.transcriptPath) : [],
       soler.screen(place.workspaceId, worker.surfaceId),

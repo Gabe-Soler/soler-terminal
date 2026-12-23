@@ -35,14 +35,17 @@ export async function setup(home: string, name: string): Promise<string[]> {
   return written;
 }
 
-interface Running { pid: number; port: number; token: string; soler: string }
+interface Running { pid: number; port: number; token: string; version: string }
 
-/** Changes whenever Soler restarts, which is also when the chat server's access to it ends. */
-async function solerLaunch(): Promise<string> {
+/** Changes when Soler restarts, which ends the chat server's access to it, or when the code or role is edited. */
+async function version(): Promise<string> {
   const socket = process.env.CMUX_SOCKET_PATH;
   const info = socket && process.env.CMUX_WORKSPACE_ID ? await stat(socket).catch(() => null) : null;
   if (!info) throw new Refusal("Run this in a terminal inside Soler.");
-  return createHash("sha256").update(`${socket}\n${info.ino}\n${info.birthtimeMs}`).digest("hex");
+  const hash = createHash("sha256").update(`${socket}\n${info.ino}\n${info.birthtimeMs}`);
+  const code = ["agent-chat/*.ts", "agent-chat/{adapters,src}/**/*.{ts,tsx,css}", "orchestrator/src/*.ts"].flatMap((pattern) => [...new Bun.Glob(pattern).scanSync({ cwd: join(ROOT, ".."), absolute: true })]);
+  for (const file of [...code.sort(), join(at.home, "CLAUDE.md"), join(at.home, ".mcp.json")]) hash.update(await readFile(file).catch(() => ""));
+  return hash.digest("hex");
 }
 
 /** Asks the chat server for the orchestrator. Only the server that was given this token can answer. */
@@ -55,11 +58,11 @@ async function chatUrl(server: Running): Promise<string | null> {
   return response.ok && body?.url ? body.url : null;
 }
 
-async function start(soler: string): Promise<{ server: Running; url: string }> {
+async function start(version: string): Promise<{ server: Running; url: string }> {
   const file = join(at.state, "server.json");
   const saved: Running | null = await readFile(file, "utf8").then(JSON.parse).catch(() => null);
   const url = saved && (await chatUrl(saved));
-  if (saved && url && saved.soler === soler) return { server: saved, url };
+  if (saved && url && saved.version === version) return { server: saved, url };
   // It answered to our token, so this really is the old chat server and not a reused process ID.
   if (saved && url) process.kill(saved.pid, "SIGTERM");
 
@@ -78,7 +81,7 @@ async function start(soler: string): Promise<{ server: Running; url: string }> {
     const port = await readFile(portFile, "utf8").then((text) => Number(JSON.parse(text).port)).catch(() => 0);
     if (!port) continue;
     await Bun.file(portFile).delete();
-    const server: Running = { pid: child.pid!, port, token, soler };
+    const server: Running = { pid: child.pid!, port, token, version };
     await writeAtomic(file, `${JSON.stringify(server)}\n`);
     const opened = await chatUrl(server);
     if (opened) return { server, url: opened };
@@ -110,9 +113,9 @@ async function main(name: string | undefined, flags: string[]) {
     return;
   }
   if (name === "open") {
-    const soler = await solerLaunch();
+    const current = await version();
     if (!existsSync(join(at.home, ".mcp.json"))) throw new Refusal("Run `bun run setup` first.");
-    const { url } = await start(soler);
+    const { url } = await start(current);
     if (flags.includes("--url")) return console.log(url);
     await command([process.env.CMUX_BUNDLED_CLI_PATH || "cmux", "browser", "open", url, "--focus", "true"]);
     console.log("The orchestrator is open beside this terminal.");
