@@ -41,6 +41,7 @@ private extension ShortcutAction {
             .focusRightSidebar,
             .toggleRightSidebar,
             .toggleExplorerColumn,
+            .toggleCommandMode,
             .findInDirectory,
             .fileExplorerOpenSelection,
             .fileExplorerOpenSelectionFinderAlias,

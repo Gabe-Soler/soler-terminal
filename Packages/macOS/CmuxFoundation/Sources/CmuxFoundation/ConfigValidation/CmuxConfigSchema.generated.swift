@@ -2708,6 +2708,7 @@ enum CmuxEmbeddedConfigSchema {
               "canvasDistributeVertically",
               "toggleFileExplorer",
               "toggleExplorerColumn",
+              "toggleCommandMode",
               "fileExplorerOpenSelection",
               "fileExplorerOpenSelectionFinderAlias",
               "saveFilePreview",

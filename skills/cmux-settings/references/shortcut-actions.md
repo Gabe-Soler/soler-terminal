@@ -195,6 +195,7 @@ Values for `shortcuts.bindings.<action>`:
 - `shortcuts.bindings.toggleFileEditorWordWrap`
 - `shortcuts.bindings.toggleFileExplorer`
 - `shortcuts.bindings.toggleExplorerColumn`
+- `shortcuts.bindings.toggleCommandMode`
 - `shortcuts.bindings.toggleReactGrab`
 
 ## Markdown and diff viewer

@@ -38,7 +38,7 @@ extension ShortcutAction {
              .decreaseWorkspaceTerminalFontSize, .resetWorkspaceTerminalFontSize,
              .equalizeSplits, .resizePaneLeft, .resizePaneRight,
              .resizePaneUp, .resizePaneDown, .splitBrowserRight, .splitBrowserDown,
-             .toggleRightSidebar, .toggleExplorerColumn, .fileExplorerOpenSelection, .fileExplorerOpenSelectionFinderAlias,
+             .toggleRightSidebar, .toggleExplorerColumn, .toggleCommandMode, .fileExplorerOpenSelection, .fileExplorerOpenSelectionFinderAlias,
              .toggleCanvasLayout, .canvasRevealFocusedPane, .canvasOverview,
              .canvasZoomIn, .canvasZoomOut, .canvasZoomReset, .canvasTidy,
              .canvasAlignLeft, .canvasAlignRight, .canvasAlignTop, .canvasAlignBottom,

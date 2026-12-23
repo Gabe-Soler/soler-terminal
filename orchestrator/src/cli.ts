@@ -3,8 +3,8 @@
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, openSync } from "node:fs";
-import { mkdir, readFile, stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { chmod, mkdir, readFile, stat } from "node:fs/promises";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { collapseHome, locations } from "./paths.ts";
 import { Refusal } from "./refusal.ts";
 import { writeAtomic } from "./registry.ts";
@@ -32,7 +32,28 @@ export async function setup(home: string, name: string): Promise<string[]> {
   await write(".mcp.json", `${JSON.stringify({
     mcpServers: { "soler-orchestrator": { command: Bun.which("bun") ?? process.execPath, args: [join(ROOT, "src", "server.ts")] } },
   }, null, 2)}\n`, true);
+  // Generated too: what Soler's Command Mode shortcut runs to get the chat's address.
+  await write(LAUNCHER, launcher(home), true);
+  await chmod(join(home, LAUNCHER), 0o700);
   return written;
+}
+
+const LAUNCHER = "open-chat";
+const quote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
+
+/** An app started from the Dock doesn't have a terminal's PATH, so this says where Bun and Claude are. */
+function launcher(home: string): string {
+  const bun = Bun.which("bun") ?? process.execPath;
+  // Soler's own `claude` wrapper is for its terminals, and moves with the app.
+  const outsideApps = (process.env.PATH ?? "").split(delimiter).filter((dir) => dir && !dir.includes(".app/")).join(delimiter);
+  const claude = Bun.which("claude", { PATH: outsideApps });
+  const tools = [...new Set([bun, claude].filter((path) => path !== null).map(dirname))].join(delimiter);
+  return `#!/bin/sh
+# Written by \`bun run setup\`. Starts the chat server if needed and prints the chat's address.
+export PATH=${quote(tools)}:"$PATH"
+export SOLER_ORCHESTRATOR_HOME=${quote(home)}
+exec ${quote(bun)} ${quote(join(ROOT, "src", "cli.ts"))} open --url
+`;
 }
 
 interface Running { pid: number; port: number; token: string; version: string }
@@ -40,7 +61,7 @@ interface Running { pid: number; port: number; token: string; version: string }
 /** Changes when Soler restarts, which ends the chat server's access to it, or when the code or role is edited. */
 async function version(): Promise<string> {
   const socket = process.env.CMUX_SOCKET_PATH;
-  const info = socket && process.env.CMUX_WORKSPACE_ID ? await stat(socket).catch(() => null) : null;
+  const info = socket && (process.env.CMUX_WORKSPACE_ID || process.env.CMUX_SOCKET_CAPABILITY) ? await stat(socket).catch(() => null) : null;
   if (!info) throw new Refusal("Run this in a terminal inside Soler.");
   const hash = createHash("sha256").update(`${socket}\n${info.ino}\n${info.birthtimeMs}`);
   const code = ["agent-chat/*.ts", "agent-chat/{adapters,src}/**/*.{ts,tsx,css}", "orchestrator/src/*.ts"].flatMap((pattern) => [...new Bun.Glob(pattern).scanSync({ cwd: join(ROOT, ".."), absolute: true })]);

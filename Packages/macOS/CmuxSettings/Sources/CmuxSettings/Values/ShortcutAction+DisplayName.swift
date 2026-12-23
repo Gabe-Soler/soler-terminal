@@ -164,6 +164,8 @@ extension ShortcutAction {
         case .toggleRightSidebar: return "Toggle Right Sidebar"
         case .toggleExplorerColumn:
             return String(localized: "shortcut.toggleExplorerColumn.label", defaultValue: "Toggle Explorer")
+        case .toggleCommandMode:
+            return String(localized: "shortcut.toggleCommandMode.label", defaultValue: "Toggle Command Mode")
         case .fileExplorerOpenSelection:
             return String(localized: "shortcut.fileExplorerOpenSelection.label", defaultValue: "File Explorer: Open Selection")
         case .fileExplorerOpenSelectionFinderAlias:

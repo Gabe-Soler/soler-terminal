@@ -15883,6 +15883,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return true
         }
 
+        if matchConfiguredShortcut(event: event, action: .toggleCommandMode) {
+            let preferredWindow = mainWindowForShortcutEvent(event) ?? event.window ?? shortcutRoutingActiveWindow
+            DispatchQueue.main.async { [weak self, weak preferredWindow] in
+                if self?.toggleCommandModeInActiveMainWindow(preferredWindow: preferredWindow) != true { NSSound.beep() }
+            }
+            return true
+        }
+
         if matchConfiguredShortcut(event: event, action: .toggleExplorerColumn) {
             // Deferred for the same animation-context reason as the right sidebar.
             let preferredWindow = mainWindowForShortcutEvent(event) ?? event.window ?? shortcutRoutingActiveWindow

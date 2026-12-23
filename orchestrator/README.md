@@ -9,12 +9,14 @@ bun install
 (cd ../agent-chat && bun install)
 bun run scan    # list your repos in ~/Developer/projects.yaml
 bun run setup   # create ~/.config/soler/orchestrator
-bun run open    # from a terminal inside Soler
+bun run open    # from a terminal inside Soler; or press ⌃⌘J
 ```
 
 - **Project list:** edit nicknames and descriptions in `projects.yaml` whenever you like. Scanning again adds new repos and marks missing ones, and leaves the rest alone.
 - **Role:** `CLAUDE.md` in the orchestrator's folder is yours to edit. `setup` never replaces it.
-- **Restarts:** run `bun run open` again after restarting Soler or editing the role. The conversation carries on, in a new pane.
+- **Shortcut:** ⌃⌘J (Toggle Command Mode) shows the chat in the right Dock and hides it again. Hiding it stops nothing: the chat and its workers keep running. Soler runs `open-chat`, which `bun run setup` writes, so run setup again if you move this checkout, Bun or Claude.
+- **Workers:** the list at the top of the chat shows what each one is doing. Click one to go to its pane.
+- **Restarts:** press ⌃⌘J, or run `bun run open` again, after restarting Soler or editing the role. The conversation carries on.
 - **News:** the chat tells you when a worker finishes, needs an answer or stops unexpectedly. It waits until you've stopped typing, and only reports workers it started.
 - **Approvals:** workers use your normal Claude settings, so in auto mode most tasks run without asking. The orchestrator checks with you before anything risky.
 

@@ -160,6 +160,7 @@ export const shortcutCategories: ShortcutCategory[] = [
       { id: "toggleSidebar", combos: [["⌘", "B"]], description: { en: "Toggle left sidebar", ja: "左サイドバーを切り替え" } },
       { id: "toggleFileExplorer", combos: [["⌘", "⌥", "B"]], description: { en: "Toggle right sidebar", ja: "右サイドバーを切り替え" } },
       { id: "toggleExplorerColumn", combos: [["⌃", "⌘", "E"]], description: { en: "Toggle Explorer", ja: "エクスプローラーを切り替え" } },
+      { id: "toggleCommandMode", combos: [["⌃", "⌘", "J"]], description: { en: "Toggle Command Mode", ja: "コマンドモードを切り替え" } },
       {
         id: "newTab",
         combos: [["⌘", "N"]],

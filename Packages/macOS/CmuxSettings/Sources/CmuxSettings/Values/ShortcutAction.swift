@@ -167,6 +167,8 @@ public enum ShortcutAction: String, CaseIterable, Sendable, Hashable, SettingCod
     case toggleRightSidebar = "toggleFileExplorer"
     /// Soler: shows or hides the Explorer column beside the workspace tabs.
     case toggleExplorerColumn
+    /// Shows or hides the Command Mode chat in the right Dock.
+    case toggleCommandMode
     /// Opens the selected File Explorer item from File Explorer focus.
     case fileExplorerOpenSelection
     /// Mirrors Finder's Command-Down open-selection shortcut from File Explorer focus.

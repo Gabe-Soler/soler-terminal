@@ -142,6 +142,7 @@ extension KeyboardShortcutSettings.Action {
              .canvasDistributeVertically,
              .toggleRightSidebar,
              .toggleExplorerColumn,
+             .toggleCommandMode,
              .focusPaneByNumber,
              .findInDirectory,
              .openDiffViewer:

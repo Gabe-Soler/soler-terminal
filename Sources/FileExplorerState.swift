@@ -52,6 +52,11 @@ final class FileExplorerState: ObservableObject {
     /// persisted).
     @Published var rightSidebarOwnsInputFocus: Bool = false
 
+    /// Set while Command Mode is using the sidebar in this window. Runtime-only.
+    var commandModePresentation: CommandModePresentation?
+    /// The chat's address is being fetched, so a second press shouldn't fetch it again.
+    var isOpeningCommandMode = false
+
     /// The right-sidebar Cloud picker belongs to this window, even before it mounts.
     @MainActor lazy var cloudTeamPickerPresentation = CloudTeamPickerPresentation()
 

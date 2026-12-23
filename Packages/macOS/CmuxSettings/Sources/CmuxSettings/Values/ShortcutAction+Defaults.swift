@@ -199,6 +199,7 @@ extension ShortcutAction {
         case .clearScreenKeepScrollback: return ShortcutStroke(key: "k", command: true, shift: true)
         case .toggleRightSidebar: return ShortcutStroke(key: "b", command: true, option: true)
         case .toggleExplorerColumn: return ShortcutStroke(key: "e", command: true, control: true)
+        case .toggleCommandMode: return ShortcutStroke(key: "j", command: true, control: true)
         case .fileExplorerOpenSelection: return ShortcutStroke(key: "\r")
         case .fileExplorerOpenSelectionFinderAlias: return ShortcutStroke(key: "↓", command: true)
         case .openDiffViewer: return ShortcutStroke(key: "d", command: true, shift: true, control: true)
