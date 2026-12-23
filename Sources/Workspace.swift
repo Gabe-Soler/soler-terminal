@@ -3236,7 +3236,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
     /// title (`<label> · <title>`); never persisted, and a custom title wins.
     var panelAutomationLabels: [UUID: String] = [:]
     @Published var pinnedPanelIds: Set<UUID> = []
-    /// GMUX: the shared side pane for links, files and agent changes.
+    /// Soler: the shared side pane for links, files and agent changes.
     let sidePane = WorkspaceSidePaneState()
     var pinMutationTokensByPanelId: [UUID: UUID] = [:]
     let panelUnread = WorkspacePanelUnreadModel()
@@ -11210,7 +11210,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
             bonsplitController.selectTab(newTab.id)
             filePreviewPanel.focus()
         } else {
-            // GMUX follow-agent mode: show the file without taking keyboard
+            // Soler follow-agent mode: show the file without taking keyboard
             // focus from the terminal the agent is running in.
             preserveFocusAfterNonFocusSplit(
                 preferredPanelId: previousFocusedPanelId,

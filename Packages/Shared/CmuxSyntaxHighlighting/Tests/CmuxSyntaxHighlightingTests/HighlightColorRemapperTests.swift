@@ -133,7 +133,7 @@ struct HighlightColorRemapperTests {
     }
 #endif
 
-    @Test("Engine JSON tokens use the GMUX palette, not Xcode pink")
+    @Test("Engine JSON tokens use the Soler palette, not Xcode pink")
     func enginePaintsBrandColors() async throws {
         let engine = HighlightrSyntaxEngine()
         let source = """

@@ -2259,7 +2259,7 @@ final class BrowserPanel: Panel, ObservableObject {
         logSink: Self.omnibarPageFocusLogSink
     )
 
-    /// GMUX: called when the person clicks or types in the page.
+    /// Soler: called when the person clicks or types in the page.
     var onUserInteraction: (() -> Void)?
 
     /// Published URL being displayed

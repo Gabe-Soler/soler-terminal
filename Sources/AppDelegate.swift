@@ -637,7 +637,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let sidebarState: SidebarState
         let sidebarSelectionState: SidebarSelectionState
         var fileExplorerState: FileExplorerState?
-        /// GMUX Explorer column state; set right after registration.
+        /// Soler Explorer column state; set right after registration.
         var explorerColumnState: ExplorerColumnState?
         let keyboardFocusCoordinator: MainWindowFocusController
         var cmuxConfigStore: CmuxConfigStore?

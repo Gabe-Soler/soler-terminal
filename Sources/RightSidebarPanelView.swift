@@ -30,7 +30,7 @@ enum FileExplorerRootSyncPolicy {
         mode: RightSidebarMode,
         isExplorerColumnVisible: Bool = false
     ) -> Bool {
-        // The GMUX Explorer column shares this store, so it keeps the root live too.
+        // The Soler Explorer column shares this store, so it keeps the root live too.
         if isExplorerColumnVisible { return true }
         guard isRightSidebarVisible else { return false }
         switch mode {

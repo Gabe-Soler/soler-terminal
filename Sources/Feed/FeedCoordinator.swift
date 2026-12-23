@@ -26,7 +26,7 @@ private enum FeedEventAcceptance: Sendable {
 final class FeedCoordinator: @unchecked Sendable {
     static let shared = FeedCoordinator()
 
-    /// GMUX: sees every accepted hook event so the Explorer can mark files
+    /// Soler: sees every accepted hook event so the Explorer can mark files
     /// agents edit. Must stay cheap; heavy work belongs off the main actor.
     @MainActor var agentToolEventObserver: ((WorkstreamEvent) -> Void)?
     static let storeInstalledNotification = Notification.Name("cmux.feed.storeInstalled")

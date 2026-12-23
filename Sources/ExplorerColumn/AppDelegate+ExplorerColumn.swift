@@ -1,6 +1,6 @@
 import AppKit
 
-/// One mutation path for the GMUX Explorer column, shared by the menu, the
+/// One mutation path for the Soler Explorer column, shared by the menu, the
 /// command palette and (later) the CLI.
 extension AppDelegate {
     func explorerColumnState(preferredWindow: NSWindow? = nil) -> ExplorerColumnState? {

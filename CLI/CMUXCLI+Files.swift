@@ -1,6 +1,6 @@
 import Foundation
 
-/// `cmux files …`: drive the GMUX Explorer column (the VS Code-style file tree).
+/// `cmux files …`: drive the Soler Explorer column (the VS Code-style file tree).
 extension CMUXCLI {
     func runFilesCommand(
         commandArgs: [String],

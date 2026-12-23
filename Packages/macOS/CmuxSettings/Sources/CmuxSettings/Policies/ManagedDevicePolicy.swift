@@ -71,9 +71,9 @@ public struct ManagedDevicePolicy: Sendable {
         self.forcedObject = forcedObject
     }
 
-    /// The Info.plist key a personal GMUX install uses to force policies
-    /// without a configuration profile (`scripts/gmux-install.sh` writes it).
-    public static let bundleForcedPoliciesInfoKey = "GMUXForcedPolicies"
+    /// The Info.plist key a personal Soler install uses to force policies
+    /// without a configuration profile (`scripts/soler-install.sh` writes it).
+    public static let bundleForcedPoliciesInfoKey = "SolerForcedPolicies"
 
     /// Policies forced by the running app's own Info.plist, read once.
     /// Only Boolean values count; anything else is ignored.

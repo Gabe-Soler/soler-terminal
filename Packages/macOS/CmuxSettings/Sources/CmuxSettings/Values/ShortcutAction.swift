@@ -165,7 +165,7 @@ public enum ShortcutAction: String, CaseIterable, Sendable, Hashable, SettingCod
     case splitBrowserRight
     case splitBrowserDown
     case toggleRightSidebar = "toggleFileExplorer"
-    /// GMUX: shows or hides the Explorer column beside the workspace tabs.
+    /// Soler: shows or hides the Explorer column beside the workspace tabs.
     case toggleExplorerColumn
     /// Opens the selected File Explorer item from File Explorer focus.
     case fileExplorerOpenSelection

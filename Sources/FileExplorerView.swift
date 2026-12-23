@@ -31,7 +31,7 @@ enum FileExplorerPanelPresentation: Equatable {
 enum FileExplorerPanelPlacement: Equatable {
     case rightSidebar
     case pane
-    /// GMUX: the Explorer column between the workspace tabs and the terminal.
+    /// Soler: the Explorer column between the workspace tabs and the terminal.
     case explorerColumn
 }
 

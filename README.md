@@ -1,11 +1,11 @@
-<h1 align="center">GMUX</h1>
+<h1 align="center">Soler</h1>
 <p align="center">cmux with a VS Code-style file explorer, and live diffs of the files your AI agents are editing</p>
 
-## What is GMUX?
+## What is Soler?
 
-GMUX is a personal fork of [cmux](https://github.com/manaflow-ai/cmux), the Ghostty-based macOS terminal with vertical tabs and notifications for AI coding agents. It adds a file explorer and agent-aware views, so you can browse a repo and watch Claude or Codex change it without keeping VS Code open.
+Soler is a personal fork of [cmux](https://github.com/manaflow-ai/cmux), the Ghostty-based macOS terminal with vertical tabs and notifications for AI coding agents. It adds a file explorer and agent-aware views, so you can browse a repo and watch Claude or Codex change it without keeping VS Code open.
 
-Everything in cmux still works. GMUX adds the following:
+Everything in cmux still works. Soler adds the following:
 
 - **Explorer column.** A file tree sits between the workspace tabs and the terminal, styled like VS Code's Explorer. It follows the focused terminal's folder and colours files by git status. Files your `.gitignore` excludes are dimmed. The tree updates live as files change anywhere in it. Toggle it with **⌃⌘E**.
 - **One side pane.** Links and files you Command-click in a terminal, files from the Explorer and the agent's Changes tab all open in one pane beside your terminals, instead of adding a new split each time. Something that's already open is shown again, not opened twice.
@@ -25,9 +25,9 @@ Everything in cmux still works. GMUX adds the following:
   cmux files follow on | off       # turn follow-agent mode on or off
   ```
 
-## Run GMUX locally
+## Run Soler locally
 
-GMUX is built from source on your own Mac. You need an Apple Silicon Mac (M1 or later) and about 30 minutes for the first build. No Apple developer account is needed: the app is signed on your Mac and is meant for your own use.
+Soler is built from source on your own Mac. You need an Apple Silicon Mac (M1 or later) and about 30 minutes for the first build. No Apple developer account is needed: the app is signed on your Mac and is meant for your own use.
 
 ### 1. Install the tools (once)
 
@@ -55,8 +55,8 @@ You don't need Go. It's only used by cmux Cloud's VPN, which a locally signed bu
 ### 2. Get the code (once)
 
 ```bash
-git clone https://github.com/Gabe-Soler/GMUX.git ~/GMUX
-cd ~/GMUX
+git clone https://github.com/Gabe-Soler/soler-terminal.git ~/soler-terminal
+cd ~/soler-terminal
 export PATH="$HOME/.local/zig/zig-aarch64-macos-0.16.0:$HOME/.cargo/bin:$PATH"
 ./scripts/setup.sh
 ```
@@ -65,63 +65,63 @@ export PATH="$HOME/.local/zig/zig-aarch64-macos-0.16.0:$HOME/.cargo/bin:$PATH"
 
 ### 3. Build and install
 
-Run this from macOS's **Terminal** app, not from inside GMUX, because installing quits GMUX:
+Run this from macOS's **Terminal** app, not from inside Soler, because installing quits Soler:
 
 ```bash
-cd ~/GMUX && ./scripts/gmux-install.sh
+cd ~/soler-terminal && ./scripts/soler-install.sh
 ```
 
-The script builds GMUX, installs it as `/Applications/GMUX.app` and opens it. The first build takes a while; later ones are faster.
+The script builds Soler, installs it as `/Applications/Soler.app` and opens it. The first build takes a while; later ones are faster.
 
-On first launch macOS may say the app is from an unidentified developer. Right-click **GMUX** in Applications, choose **Open**, then **Open** again. You only need to do this once.
+On first launch macOS may say the app is from an unidentified developer. Right-click **Soler** in Applications, choose **Open**, then **Open** again. You only need to do this once.
 
 ### Updating
 
 Pull the latest code, then run the install script again:
 
 ```bash
-cd ~/GMUX && git pull && ./scripts/gmux-install.sh
+cd ~/soler-terminal && git pull && ./scripts/soler-install.sh
 ```
 
 Two options: `--skip-build` reinstalls the last build without compiling again, and `--no-open` doesn't open the app afterwards.
 
-The script only ever touches GMUX. It refuses to replace anything at `/Applications/GMUX.app` that isn't GMUX, and never quits or overwrites a regular cmux install.
+The script only ever touches Soler. It refuses to replace anything at `/Applications/Soler.app` that isn't Soler, and never quits or overwrites a regular cmux install.
 
 ### What the installed app has switched off
 
-The install step names the app GMUX in the menu bar and switches off the parts of cmux that talk to cmux's servers. It does this with cmux's own administrator policies, so they're enforced everywhere and Settings shows them as managed:
+The install step names the app Soler in the menu bar and switches off the parts of cmux that talk to cmux's servers. It does this with cmux's own administrator policies, so they're enforced everywhere and Settings shows them as managed:
 
 | Policy | Effect |
 | --- | --- |
 | `DisableTelemetry` | No crash reports or anonymous analytics are sent. |
-| `DisableAutoUpdate` | GMUX never offers to replace itself with an official cmux release. |
+| `DisableAutoUpdate` | Soler never offers to replace itself with an official cmux release. |
 | `DisableCloud` | cmux Cloud machines and the Cloud VPN are hidden. They need cmux's servers. |
 | `DisableRemoteControl` | No iOS companion pairing. |
 
-To change the list, edit `POLICIES` in `scripts/gmux-install.sh` and reinstall.
+To change the list, edit `POLICIES` in `scripts/soler-install.sh` and reinstall.
 
 ### Good to know
 
-- **GMUX runs alongside cmux.** Its bundle ID is `com.cmuxterm.app.debug.gmux`, so it keeps its own settings and sessions.
+- **Soler runs alongside cmux.** Its bundle ID is `com.cmuxterm.app.debug.gmux` (Soler was called GMUX at first, and keeping the ID keeps your settings), so it keeps its own settings and sessions.
 - **The app is signed on your Mac.** It isn't notarized by Apple, which is why the first launch shows a warning. Nothing else differs.
 - **Sign-in does nothing.** The account menu may still appear, but there is no cmux backend behind a local build.
 - **Live diffs compare against the last commit.** A line the agent added and later changed fades out instead of turning red. Edits made through shell commands such as `sed` aren't followed. Only the agent's edit tools are.
 
 ### Dev builds
 
-For a debug build while working on GMUX itself:
+For a debug build while working on Soler itself:
 
 ```bash
 CMUX_DEV_BACKEND_MODE=local ./scripts/reload.sh --tag explorer
 open -n ~/Library/Developer/Xcode/DerivedData/cmux-explorer/Build/Products/Debug/"cmux DEV explorer.app"
 ```
 
-First run the `export` lines in `scripts/gmux-install.sh`. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and the rest of the contributor workflow.
+First run the `export` lines in `scripts/soler-install.sh`. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and the rest of the contributor workflow.
 
 ## Upstream
 
-GMUX tracks [manaflow-ai/cmux](https://github.com/manaflow-ai/cmux). For cmux's own features, docs and keyboard shortcuts, see [cmux.com/docs](https://cmux.com/docs/getting-started). The translated `README.*.md` files describe upstream cmux, not GMUX.
+Soler tracks [manaflow-ai/cmux](https://github.com/manaflow-ai/cmux). For cmux's own features, docs and keyboard shortcuts, see [cmux.com/docs](https://cmux.com/docs/getting-started). The translated `README.*.md` files describe upstream cmux, not Soler.
 
 ## License
 
-GMUX is a modified version of cmux and keeps its license: [GPL-3.0-or-later](LICENSE), with the server directories listed in [LICENSE](LICENSE) under the [Business Source License 1.1](web/LICENSE). Copyright in the original cmux code belongs to Manaflow, Inc. and its contributors.
+Soler is a modified version of cmux and keeps its license: [GPL-3.0-or-later](LICENSE), with the server directories listed in [LICENSE](LICENSE) under the [Business Source License 1.1](web/LICENSE). Copyright in the original cmux code belongs to Manaflow, Inc. and its contributors.

@@ -93,7 +93,7 @@ final class ExplorerColumnState {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        // GMUX shows the Explorer by default; an explicit hide is remembered.
+        // Soler shows the Explorer by default; an explicit hide is remembered.
         let visible = defaults.object(forKey: Self.visibilityKey) as? Bool ?? true
         self.isVisible = visible
         self.hasBeenShown = visible

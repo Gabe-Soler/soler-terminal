@@ -3990,7 +3990,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
     private var commandClickReleaseRoutingActive = false
     private var commandClickReleaseRuntimeOutcome: TerminalCommandClickReleaseRouter.RuntimeOutcome?
     private var commandClickReleaseCanOpenURL = false
-    /// GMUX: Command-Shift-click opens a kept tab and moves there; Command-click previews.
+    /// Soler: Command-Shift-click opens a kept tab and moves there; Command-click previews.
     fileprivate private(set) var commandClickKeepsTab = false
     private var terminalPointerGesture = TerminalPointerGestureState()
     var codexActionCommandHovering = false
@@ -8149,7 +8149,7 @@ class GhosttyNSView: NSView, NSUserInterfaceValidations {
 
     private func mouseModsFromFlags(_ flags: NSEvent.ModifierFlags) -> ghostty_input_mods_e {
         // Ghostty opens links only for exactly Command, and treats Shift as
-        // "extend selection". GMUX uses Command-Shift-click for a kept tab.
+        // "extend selection". Soler uses Command-Shift-click for a kept tab.
         let effectiveFlags = flags.contains(.command) ? flags.subtracting(.shift) : flags
         return cmuxGhosttyMouseModsFromFlags(modifierFlagsRawValue: effectiveFlags.rawValue)
     }

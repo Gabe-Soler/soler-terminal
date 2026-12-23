@@ -1170,7 +1170,7 @@ final class FileExplorerStore: ObservableObject {
     /// Bumped when per-row decoration (git status, agent marks) changes, so the
     /// view redraws visible rows that an in-place folder refresh leaves alone.
     @Published private(set) var decorationRevision = 0
-    /// GMUX: files agents edited recently, per workspace (see AgentFileActivity).
+    /// Soler: files agents edited recently, per workspace (see AgentFileActivity).
     private(set) var agentActivity = AgentFileActivity()
 
     func recordAgentEdits(paths: [String], agent: String, workspaceId: UUID, at now: Date = Date()) {

@@ -6,7 +6,7 @@ final class FileExplorerCellView: NSTableCellView {
     private let iconView = CmuxResolvedIconImageView()
     private let nameLabel = NSTextField(labelWithString: "")
     private let loadingIndicator = NSProgressIndicator()
-    /// GMUX: marks files (and folders containing files) an agent edited recently.
+    /// Soler: marks files (and folders containing files) an agent edited recently.
     private let agentDot = NSView()
     private var trackingArea: NSTrackingArea?
     var onHover: ((Bool) -> Void)?

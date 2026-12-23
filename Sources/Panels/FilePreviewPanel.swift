@@ -1259,10 +1259,10 @@ final class FilePreviewPanel: Panel, ObservableObject, FilePreviewTextEditingPan
     @Published private(set) var isSaving = false
     @Published private(set) var focusFlashToken = 0
     @Published private(set) var previewMode: FilePreviewMode
-    /// GMUX follow-agent mode: when set, the panel shows a live diff of the
+    /// Soler follow-agent mode: when set, the panel shows a live diff of the
     /// agent's edits instead of the editor (Sources/ExplorerColumn/LiveDiff).
     @Published var agentLiveDiff: AgentLiveDiffModel?
-    /// GMUX follow-agent mode: when set, the panel is the workspace's single
+    /// Soler follow-agent mode: when set, the panel is the workspace's single
     /// "Changes" tab listing every file the agent edited (AgentChangesView).
     @Published private(set) var agentChanges: AgentChangesModel?
     let previewRevisionState = FilePreviewRevision()

@@ -245,10 +245,10 @@ struct ManagedDevicePolicyTests {
     }
 }
 
-/// A personal GMUX install forces policies through its Info.plist instead of
-/// a configuration profile (`scripts/gmux-install.sh`).
+/// A personal Soler install forces policies through its Info.plist instead of
+/// a configuration profile (`scripts/soler-install.sh`).
 struct ManagedDevicePolicyBundleForcedTests {
-    @Test func gmuxInfoPlistDictionaryForcesBooleanPolicies() {
+    @Test func solerInfoPlistDictionaryForcesBooleanPolicies() {
         let info: [String: Any] = [
             ManagedDevicePolicy.bundleForcedPoliciesInfoKey: [
                 "DisableTelemetry": true,
@@ -269,7 +269,7 @@ struct ManagedDevicePolicyBundleForcedTests {
     }
 
     @Test func testHostWithoutTheKeyLeavesPoliciesUnenforced() {
-        // The test host's Info.plist has no GMUX key, so the default probe
+        // The test host's Info.plist has no Soler key, so the default probe
         // falls through to the configuration-profile path as before.
         #expect(ManagedDevicePolicy.bundleForcedPolicies.isEmpty)
         #expect(!ManagedDevicePolicy(releaseDomainDefaults: nil).isEnforced(.disableTelemetry))

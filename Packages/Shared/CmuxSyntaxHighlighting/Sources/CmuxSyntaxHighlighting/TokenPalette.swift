@@ -67,7 +67,7 @@ public struct TokenPalette: Sendable, Equatable {
         indentGuideAlpha: 0.40
     )
 
-    /// GMUX light palette: Prism's GitHub theme, as used for code on prettier.io.
+    /// Soler light palette: Prism's GitHub theme, as used for code on prettier.io.
     ///
     /// Prism leaves class names unstyled; types take its `function-variable`
     /// purple so they stay distinct from keywords.
@@ -87,7 +87,7 @@ public struct TokenPalette: Sendable, Equatable {
         indentGuideAlpha: 0.40
     )
 
-    /// GMUX dark palette: Prism's Dracula theme, as used for code on prettier.io in dark mode.
+    /// Soler dark palette: Prism's Dracula theme, as used for code on prettier.io in dark mode.
     public static let prettierDark = TokenPalette(
         foreground: TokenColor(red: 0xF8, green: 0xF8, blue: 0xF2),
         comment: TokenColor(red: 0x62, green: 0x72, blue: 0xA4),

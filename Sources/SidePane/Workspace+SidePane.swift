@@ -3,7 +3,7 @@ import Bonsplit
 import CmuxPanes
 import Foundation
 
-/// GMUX: links clicked in a terminal, files from the Explorer and the
+/// Soler: links clicked in a terminal, files from the Explorer and the
 /// follow-agent Changes tab all open in one side pane per workspace.
 ///
 /// A preview replaces the previous preview. It is kept once the person

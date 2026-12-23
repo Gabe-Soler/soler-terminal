@@ -28,7 +28,7 @@ struct TerminalLinkOpenRequest: Sendable {
     /// Whether the URL names a file this Mac's terminal wrote, such as a scrollback export.
     var isLocalExport: Bool = false
     var destination: Destination = .followsSetting
-    /// GMUX: open as the side pane's replaceable preview, leaving the keyboard
+    /// Soler: open as the side pane's replaceable preview, leaving the keyboard
     /// in the terminal. A plain Command-click does; Command-Shift-click doesn't.
     var opensPreview: Bool = false
 

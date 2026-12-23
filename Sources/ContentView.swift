@@ -1881,7 +1881,7 @@ struct ContentView: View {
     @ViewBuilder
     private func terminalContentWithSidebarDropOverlay(appearance: WindowAppearanceSnapshot) -> some View {
         if let explorerColumnState {
-            // GMUX: [Explorer column | terminal]. All three layout branches route
+            // Soler: [Explorer column | terminal]. All three layout branches route
             // through here, so the left sidebar's own layout stays untouched.
             ExplorerColumnLayout(
                 state: explorerColumnState,

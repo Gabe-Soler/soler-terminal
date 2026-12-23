@@ -36,9 +36,9 @@
 # The chosen 40-hex commit is the only stdout line; diagnostics go to stderr.
 set -euo pipefail
 
-# GMUX: upstream also listed .github/workflows/cmux-tui-artifacts.yml and
-# cmux-tui-build-package.yml here. GMUX removed its copies of cmux's workflows, which
-# changed that input set so no published client matched any GMUX commit. The client
+# Soler: upstream also listed .github/workflows/cmux-tui-artifacts.yml and
+# cmux-tui-build-package.yml here. Soler removed its copies of cmux's workflows, which
+# changed that input set so no published client matched any Soler commit. The client
 # itself is built from cmux-tui and ghostty, so those are the inputs that matter.
 PATHS=(cmux-tui ghostty)
 BASE="${CMUX_TUI_CLIENT_MANIFEST_BASE:-https://files.cmux.com/cmux-tui}"

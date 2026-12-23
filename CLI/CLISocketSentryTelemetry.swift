@@ -113,7 +113,7 @@ final class CLISocketSentryTelemetry {
     }
 
     /// Whether the app bundle this CLI ships inside forces `DisableTelemetry`
-    /// through its Info.plist (a personal GMUX install; see
+    /// through its Info.plist (a personal Soler install; see
     /// `ManagedDevicePolicy.bundleForcedPolicies`).
     private static func enclosingAppForcesTelemetryOff() -> Bool {
         let info = CLIExecutableLocator.enclosingAppBundle()?.infoDictionary

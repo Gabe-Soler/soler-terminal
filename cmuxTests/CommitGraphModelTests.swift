@@ -14,7 +14,7 @@ private final class GraphTestRepository {
 
     init() throws {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("gmux-graph-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("soler-graph-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try git("init", "-b", "main")
     }
@@ -112,7 +112,7 @@ struct CommitGraphModelTests {
         #expect(model.availability == .remote)
 
         let plain = FileManager.default.temporaryDirectory
-            .appendingPathComponent("gmux-plain-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("soler-plain-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: plain) }
         model.setRoot(path: plain.path, isLocal: true)
