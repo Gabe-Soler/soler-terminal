@@ -7,6 +7,7 @@ models="$HOME/Library/Application Support/FluidAudio/Models"
 ./models.sh silero-vad-coreml "$models/silero-vad-coreml" '^silero-vad-unified-256ms-v6\.2\.1\.mlmodelc/'
 ./models.sh parakeet-unified-en-0.6b-coreml "$models/parakeet-unified-en-0.6b" '^(parakeet_unified_(encoder_int8|decoder|joint_decision_single_step|preprocessor)\.mlmodelc/|vocab\.json|config\.json|metadata\.json)'
 ./models.sh localvqe-coreml "$models/localvqe-coreml" '^localvqe-v1\.3-4\.8M-16ms\.mlmodelc/'
+./models.sh pocket-tts-coreml "$HOME/.cache/fluidaudio/Models/pocket-tts" '^v2\.1/english_2026-10/(manifest\.json$|constants_bin/|(cond_prefill|flow_decoder_fused|flowlm_step|mimi_decoder)\.mlmodelc/)'
 # Everything it downloads is public, so it has no reason to look for passwords.
 swift build --disable-keychain --disable-netrc -c release
 app="build/Soler Voice Test.app"

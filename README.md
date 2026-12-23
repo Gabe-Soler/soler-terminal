@@ -13,6 +13,7 @@ Everything in cmux still works. Soler adds the following:
 - **Agent markers.** Files an agent edited in the last 15 minutes get a dot. Folders containing them get one too, so collapsed folders show where the work is.
 - **Branch and commit graph.** The current branch sits at the top of the Explorer, with ↑/↓ counts of commits to push and pull and a dot when there are uncommitted changes. Click it to search and switch branches. The **Graph** section under the file tree shows history like VS Code's Source Control Graph: coloured branch lanes, merges, and branch, remote and tag labels. Click a commit to list its files, and click a file to see its red/green diff for that commit. Both update on their own when you commit, switch or fetch.
 - **Follow-agent mode.** Click the eye at the top of the Explorer to turn it on. While an agent edits, each file it touches opens beside the agent's terminal without taking focus. The file shows as a live diff against its last commit: removed lines in red, added lines in green, with new lines appearing one at a time. Files edited together open together, up to three stacked panes, then as tabs. **Show File** in a pane's header switches back to the normal editor.
+- **Command Mode (beta).** One chat, on **⌃⌘J**, that starts and follows Claude Code across your projects. You can type or talk to it. See [Command Mode](#command-mode-beta).
 - **`cmux files` CLI.** Agents and scripts can drive the Explorer:
 
   ```bash
@@ -24,6 +25,39 @@ Everything in cmux still works. Soler adds the following:
   cmux files show | hide | toggle  # show or hide the Explorer column
   cmux files follow on | off       # turn follow-agent mode on or off
   ```
+
+## Command Mode (beta)
+
+Press **⌃⌘J** and ask for what you want, like "fix the typo in the website's readme". The chat finds the project, starts a Claude Code worker in its own workspace and tells you when it's done.
+
+- **Several projects at once.** Each worker is listed at the top of the chat as Working, Needs you, Idle or Exited. Click one to go to its pane.
+- **It comes to you.** It says when a worker finishes, has a question or stops, without being asked.
+- **Voice.** Press **Talk** to speak instead of typing, and talk over a reply to stop it. **⌥M** mutes. Listening and speaking both happen on your Mac, and only the text goes to Claude.
+
+Workers edit your real files using your own Claude Code settings, so commit your work first. The chat is told to explain risky steps and wait for your yes, but that's an instruction to Claude, not a guarantee. The [orchestrator README](orchestrator/README.md#what-the-code-enforces) lists what the code itself enforces.
+
+It's early, and has only been used on one Mac so far.
+
+### Set it up
+
+You need Soler [installed](#run-soler-locally), [Claude Code](https://claude.com/claude-code) logged in, and [Bun](https://bun.sh) (`brew install bun`). Then:
+
+```bash
+cd ~/soler-terminal/agent-chat && bun install
+cd ../orchestrator && bun install
+bun run scan     # lists the git projects in ~/Developer
+bun run setup
+```
+
+If your projects are somewhere else, say where: `SOLER_PROJECTS_ROOT=~/code bun run scan`. The list is `~/Developer/projects.yaml`, and you can edit it. The chat only opens projects on it.
+
+For voice, build it once. This downloads about 1.1 GB of speech models:
+
+```bash
+~/soler-terminal/voice/build.sh
+```
+
+Then press **⌃⌘J** in Soler.
 
 ## Run Soler locally
 

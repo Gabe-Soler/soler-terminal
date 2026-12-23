@@ -28,11 +28,11 @@
   <div class="g-header__bar">
     <button class="g-btn g-btn--glass g-btn--icon g-btn--compact g-header__menu" type="button" aria-label="Menu" data-g-drawer-toggle="#menu" data-g-icon-swap><span class="g-icon">menu</span></button>
     <a class="g-logo" href="#" aria-label="Soler home"><img class="g-logo__mark" src="mark.png" alt="">Soler</a>
-    <nav class="g-nav" aria-label="Primary"><a class="g-nav__link" href="#features">Features</a><a class="g-nav__link" href="#install">Install</a><a class="g-nav__link" href="#privacy">Privacy</a></nav>
+    <nav class="g-nav" aria-label="Primary"><a class="g-nav__link" href="#features">Features</a><a class="g-nav__link" href="#command-mode">Command Mode</a><a class="g-nav__link" href="#install">Install</a><a class="g-nav__link" href="#privacy">Privacy</a></nav>
     <div class="g-header__actions"><a class="g-btn g-btn--glass g-btn--compact" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div>
   </div>
 </header>
-<nav class="g-drawer" id="menu" aria-label="Menu"><a class="g-drawer__link" href="#features">Features <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#install">Install <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#privacy">Privacy <span class="g-icon" aria-hidden="true">chevron_right</span></a><div class="g-actions g-mt-4"><a class="g-btn g-btn--outlined" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div></nav>
+<nav class="g-drawer" id="menu" aria-label="Menu"><a class="g-drawer__link" href="#features">Features <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#command-mode">Command Mode <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#install">Install <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#privacy">Privacy <span class="g-icon" aria-hidden="true">chevron_right</span></a><div class="g-actions g-mt-4"><a class="g-btn g-btn--outlined" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div></nav>
 <main class="g-main g-main--under-header" id="main">
   <section class="g-cover s-cover" data-g-theme="dark">
     <img class="g-cover__media" src="saturn.jpg" alt="" width="1250" height="1250" fetchpriority="high">
@@ -77,6 +77,29 @@
   </section>
 
   <hr class="g-divider">
+  <section class="g-section" id="command-mode">
+    <div class="g-container">
+      <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">Command Mode <span class="g-badge s-beta">Beta</span></h2><p class="g-head__sub">One chat that runs Claude Code across your projects</p></div><a class="g-btn g-btn--outlined g-btn--compact g-head__action" href="https://github.com/Gabe-Soler/soler-terminal#command-mode-beta">Set it up</a></header>
+      <div class="g-grid s-cmd">
+        <div class="g-span-5 s-points">
+          <div><h3 class="g-title">Ask once</h3><p>Press ⌃⌘J and say what you want. It finds the project, starts a worker and tells you when it’s done.</p></div>
+          <div><h3 class="g-title">See every worker</h3><p>Each job is listed at the top with its state. Click one to go to its pane.</p></div>
+          <div><h3 class="g-title">Talk to it</h3><p>Speak instead of typing, and talk over a reply to stop it. Listening and speaking happen on your Mac, and only the text goes to Claude.</p></div>
+          <div><h3 class="g-title">Stay in charge</h3><p>It’s told to explain risky steps and wait for your yes. Workers edit your real files, so commit first.</p></div>
+        </div>
+        <div class="g-span-7 s-app s-chat" role="img" aria-label="Drawing of Command Mode: a list of three workers above a chat, with voice listening">
+          <div class="s-workers"><p class="s-label">Workers</p>
+            <div class="s-row"><i class="s-dot s-idle"></i><b>website</b> · fix the mobile menu <span>Idle</span></div>
+            <div class="s-row"><i class="s-dot"></i><b>api</b> · add rate limits <span>Working</span></div>
+            <div class="s-row"><i class="s-dot s-needs"></i><b>docs</b> · update the guide <span class="s-needs-text">Needs you</span></div></div>
+          <div class="s-talk"><p class="s-me">Fix the mobile menu on the website</p><p>Fixing that in website now.</p><p>The website menu is fixed. It closes when you tap a link, and the tests pass.</p><p>The docs worker has a question: should the guide cover the old version too?</p></div>
+          <div class="s-voice"><span class="g-icon" aria-hidden="true">mic</span><b>Listening</b><span class="s-key">Mute ⌥M</span><span class="s-key">End</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="g-divider">
   <section class="g-section" id="install">
     <div class="g-container">
       <header class="g-head"><div class="g-head__text"><h2 class="g-head__title">Install</h2><p class="g-head__sub">Build it on an Apple Silicon Mac in about 30 minutes, with no developer account</p></div><a class="g-btn g-btn--outlined g-btn--compact g-head__action" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Full guide</a></header>
@@ -103,7 +126,7 @@ export PATH="$HOME/.local/zig/zig-aarch64-macos-0.16.0:$HOME/.cargo/bin:$PATH"
     <div class="g-footer__main" style="margin-top:0">
       <p class="g-footer__statement">Terminal and editor, one window</p>
       <div class="g-footer__cols">
-        <div class="g-footer__col"><h2 class="g-footer__heading">Soler</h2><a class="g-footer__link" href="#features">Features</a><a class="g-footer__link" href="#install">Install</a><a class="g-footer__link" href="privacy.html">Privacy and security</a></div>
+        <div class="g-footer__col"><h2 class="g-footer__heading">Soler</h2><a class="g-footer__link" href="#features">Features</a><a class="g-footer__link" href="#command-mode">Command Mode</a><a class="g-footer__link" href="#install">Install</a><a class="g-footer__link" href="privacy.html">Privacy and security</a></div>
         <div class="g-footer__col"><h2 class="g-footer__heading">Source</h2><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal">GitHub</a><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal#run-soler-locally">Install guide</a><a class="g-footer__link" href="https://github.com/Gabe-Soler/soler-terminal/blob/main/LICENSE">License</a></div>
         <div class="g-footer__col"><h2 class="g-footer__heading">Upstream</h2><a class="g-footer__link" href="https://github.com/manaflow-ai/cmux">cmux</a></div>
       </div>
