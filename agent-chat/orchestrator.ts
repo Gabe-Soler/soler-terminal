@@ -97,7 +97,7 @@ export function orchestratorLaunch(env: Record<string, string | undefined> = pro
 }
 
 /** One worker as the watcher reports it, in orchestrator/src/orchestrator.ts. */
-export interface WorkerStatus { id: string; state: string; surfaceId: string }
+export interface WorkerStatus { id: string; state: string; surfaceId: string; job?: string }
 
 const TYPING_MS = 4_000;
 const RESTART_MS = 5_000;

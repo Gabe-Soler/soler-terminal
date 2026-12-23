@@ -451,9 +451,9 @@ function createSession(
 
 let orchestratorNews: OrchestratorNews | undefined;
 
-/** The page gets names and states only. Panes stay here, so it can't ask for one that isn't a worker's. */
+/** The page doesn't get the panes. They stay here, so it can't ask for one that isn't a worker's. */
 function orchestratorWorkers(): string {
-  return JSON.stringify({ kind: "workers", workers: (orchestratorNews?.workers ?? []).map(({ id, state }) => ({ id, state })) });
+  return JSON.stringify({ kind: "workers", workers: (orchestratorNews?.workers ?? []).map(({ id, state, job }) => ({ id, state, job })) });
 }
 
 /** The orchestrator is one ongoing chat, so asking again returns the same session. */

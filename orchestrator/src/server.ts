@@ -50,7 +50,7 @@ tool("find_project", "Match what the user called a project. If more than one com
     : named ? "Use this one, and say its name as you start." : "Only the description matches, so check with the user before starting.";
   return { matches: projects.map(show), next };
 });
-tool("start_worker", "Give a task to Claude in a project's own workspace. Reuses an idle worker you already have there. Write the task as clear, complete instructions, because the worker can't see this chat.", { project: z.string().describe("The project's ID from list_projects or find_project"), task: z.string() }, ({ project, task }) => orchestrator.startWorker(project, task));
+tool("start_worker", "Give a task to Claude in a project's own workspace. Reuses an idle worker you already have there. Write the task as clear, complete instructions, because the worker can't see this chat.", { project: z.string().describe("The project's ID from list_projects or find_project"), task: z.string(), job: z.string().describe("What it will be doing, in two to five plain words, such as \"fix the mobile menu\". The user sees this beside the worker's name") }, ({ project, task, job }) => orchestrator.startWorker(project, task, job));
 tool("list_workers", "Show your workers and what state each is in.", {}, () => orchestrator.listWorkers());
 tool("send_to_worker", "Send a follow-up to an idle worker.", { worker, text: z.string(), user_words: userWords }, (i) => orchestrator.sendToWorker(i.worker, i.text, i.user_words));
 tool("read_worker", "Read what a worker said since its last instruction. Set wait_seconds to wait for it to finish.", { worker, wait_seconds: z.number().min(0).max(50).optional() }, (i) => orchestrator.readWorker(i.worker, i.wait_seconds));

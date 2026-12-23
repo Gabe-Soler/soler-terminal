@@ -141,3 +141,17 @@ test("lists the workers whenever one changes, even while the chat is busy", asyn
   world.panes.pop();
   expect(await check()).toEqual([`alpha working ${a}`]);
 });
+
+test("the list says what each worker is on, until it's given something else", async () => {
+  const { orchestrator, world } = setup();
+  const jobs = async () => (await orchestrator.news()).workers.map(({ job }) => job);
+  await orchestrator.startWorker("alpha", "One", "  Fix the\nmobile menu ");
+  expect(await jobs()).toEqual(["Fix the mobile menu"]);
+  world.finish(world.pane());
+  await orchestrator.sendToWorker("alpha", "Also check the footer");
+  expect(await jobs()).toEqual(["Fix the mobile menu"]);
+  world.finish(world.pane());
+  await orchestrator.readWorker("alpha");
+  await orchestrator.startWorker("alpha", "Two", "x".repeat(200));
+  expect(await jobs()).toEqual(["x".repeat(60)]);
+});

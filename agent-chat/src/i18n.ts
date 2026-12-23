@@ -39,7 +39,8 @@ export type AgentChatTextKey =
   | "workerNeedsYou"
   | "workerIdle"
   | "workerExited"
-  | "goToWorker";
+  | "goToWorker"
+  | "workersTitle";
 
 const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
   en: {
@@ -60,6 +61,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Idle",
     workerExited: "Exited",
     goToWorker: "Go to {worker}",
+    workersTitle: "Workers",
   },
   ja: {
     continuedNewChat: "新しいチャットで続行しました。以前のコンテキストはリンクされています。",
@@ -79,6 +81,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "待機中",
     workerExited: "終了",
     goToWorker: "{worker} に移動",
+    workersTitle: "ワーカー",
   },
   "zh-CN": {
     continuedNewChat: "已在新聊天中继续。之前的上下文已关联。",
@@ -98,6 +101,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "空闲",
     workerExited: "已退出",
     goToWorker: "前往 {worker}",
+    workersTitle: "工作会话",
   },
   "zh-TW": {
     continuedNewChat: "已在新聊天中繼續。先前的內容已連結。",
@@ -117,6 +121,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "閒置",
     workerExited: "已結束",
     goToWorker: "前往 {worker}",
+    workersTitle: "工作階段",
   },
   ko: {
     continuedNewChat: "새 채팅에서 계속합니다. 이전 컨텍스트가 연결되어 있습니다.",
@@ -136,6 +141,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "대기 중",
     workerExited: "종료됨",
     goToWorker: "{worker}(으)로 이동",
+    workersTitle: "작업자",
   },
   de: {
     continuedNewChat: "In einem neuen Chat fortgesetzt. Der vorherige Kontext ist verknüpft.",
@@ -155,6 +161,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inaktiv",
     workerExited: "Beendet",
     goToWorker: "Zu {worker} wechseln",
+    workersTitle: "Worker",
   },
   es: {
     continuedNewChat: "Se continuó en un chat nuevo. El contexto anterior está vinculado.",
@@ -174,6 +181,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inactivo",
     workerExited: "Finalizado",
     goToWorker: "Ir a {worker}",
+    workersTitle: "Trabajadores",
   },
   fr: {
     continuedNewChat: "La conversation continue dans un nouveau chat. Le contexte précédent est lié.",
@@ -193,6 +201,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inactif",
     workerExited: "Terminé",
     goToWorker: "Aller à {worker}",
+    workersTitle: "Agents",
   },
   it: {
     continuedNewChat: "Continuazione in una nuova chat. Il contesto precedente è collegato.",
@@ -212,6 +221,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inattivo",
     workerExited: "Terminato",
     goToWorker: "Vai a {worker}",
+    workersTitle: "Agenti",
   },
   da: {
     continuedNewChat: "Fortsat i en ny chat. Den tidligere kontekst er knyttet til.",
@@ -231,6 +241,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inaktiv",
     workerExited: "Afsluttet",
     goToWorker: "Gå til {worker}",
+    workersTitle: "Arbejdere",
   },
   pl: {
     continuedNewChat: "Kontynuowano w nowym czacie. Poprzedni kontekst jest połączony.",
@@ -250,6 +261,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Bezczynny",
     workerExited: "Zakończony",
     goToWorker: "Przejdź do {worker}",
+    workersTitle: "Agenci",
   },
   ru: {
     continuedNewChat: "Продолжено в новом чате. Предыдущий контекст связан.",
@@ -269,6 +281,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Ожидает",
     workerExited: "Завершён",
     goToWorker: "Перейти к {worker}",
+    workersTitle: "Исполнители",
   },
   bs: {
     continuedNewChat: "Nastavljeno u novom chatu. Prethodni kontekst je povezan.",
@@ -288,6 +301,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Neaktivan",
     workerExited: "Završen",
     goToWorker: "Idi na {worker}",
+    workersTitle: "Radnici",
   },
   ar: {
     continuedNewChat: "تمت المتابعة في محادثة جديدة. السياق السابق مرتبط.",
@@ -307,6 +321,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "خامل",
     workerExited: "انتهى",
     goToWorker: "الانتقال إلى {worker}",
+    workersTitle: "العاملون",
   },
   no: {
     continuedNewChat: "Fortsatt i en ny chat. Tidligere kontekst er koblet til.",
@@ -326,6 +341,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Inaktiv",
     workerExited: "Avsluttet",
     goToWorker: "Gå til {worker}",
+    workersTitle: "Arbeidere",
   },
   "pt-BR": {
     continuedNewChat: "Continuado em um novo chat. O contexto anterior está vinculado.",
@@ -345,6 +361,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Ocioso",
     workerExited: "Encerrado",
     goToWorker: "Ir para {worker}",
+    workersTitle: "Agentes",
   },
   th: {
     continuedNewChat: "ดำเนินการต่อในแชทใหม่แล้ว โดยเชื่อมโยงบริบทก่อนหน้าไว้",
@@ -364,6 +381,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "ว่าง",
     workerExited: "สิ้นสุดแล้ว",
     goToWorker: "ไปที่ {worker}",
+    workersTitle: "ผู้ปฏิบัติงาน",
   },
   tr: {
     continuedNewChat: "Yeni bir sohbette devam edildi. Önceki bağlam bağlantılı.",
@@ -383,6 +401,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Boşta",
     workerExited: "Kapandı",
     goToWorker: "{worker} bölümüne git",
+    workersTitle: "Çalışanlar",
   },
   km: {
     continuedNewChat: "បានបន្តនៅក្នុងការជជែកថ្មី។ បរិបទមុនត្រូវបានភ្ជាប់។",
@@ -402,6 +421,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "ទំនេរ",
     workerExited: "បានបញ្ចប់",
     goToWorker: "ទៅកាន់ {worker}",
+    workersTitle: "អ្នកធ្វើការ",
   },
   uk: {
     continuedNewChat: "Продовжено в новому чаті. Попередній контекст пов’язано.",
@@ -421,6 +441,7 @@ const COPY: Record<AgentChatLocale, Record<AgentChatTextKey, string>> = {
     workerIdle: "Очікує",
     workerExited: "Завершено",
     goToWorker: "Перейти до {worker}",
+    workersTitle: "Виконавці",
   },
 };
 

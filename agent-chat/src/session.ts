@@ -173,7 +173,7 @@ export interface SessionSummary {
 }
 
 /** A Claude the orchestrator started, and what it's doing. */
-export interface WorkerSummary { id: string; state: string }
+export interface WorkerSummary { id: string; state: string; job?: string }
 
 export interface QueuedAgentMessage { id: string; from: string; body: string }
 

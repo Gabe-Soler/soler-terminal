@@ -14,17 +14,19 @@ export function WorkerStrip({ workers, onOpen }: { workers: WorkerSummary[]; onO
   if (!workers.length) return null;
   // Order stays put as states change, so a row never moves under the pointer.
   return (
-    <div className="worker-strip">
-      {workers.map(({ id, state }) => {
+    <section className="worker-strip" aria-label={agentChatText("workersTitle")}>
+      <div className="worker-heading" aria-hidden="true">{agentChatText("workersTitle")}</div>
+      {workers.map(({ id, state, job }) => {
         const known = STATES[state];
         return (
           <button key={id} type="button" className={`worker ${known?.tone ?? ""}`} title={agentChatText("goToWorker").replace("{worker}", id)} onClick={() => onOpen(id)}>
             <span className="worker-dot" aria-hidden="true" />
-            <span className="worker-name">{id}</span>
+            <span className="worker-name">{id}{job ? <span className="worker-job"> · {job}</span> : null}</span>
             {known ? <span className="worker-state">{agentChatText(known.label)}</span> : null}
+            <span className="worker-arrow" aria-hidden="true">›</span>
           </button>
         );
       })}
-    </div>
+    </section>
   );
 }
