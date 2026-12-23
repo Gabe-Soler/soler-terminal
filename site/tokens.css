@@ -1,110 +1,225 @@
-/* Genesis-style tokens: measured from genesis.ai (rendered at 1440px and 390px, Oct 2026).
- *
- * Every size is a multiple of --g-u (the "unit"), so one token set serves every format:
- *   web page            --g-u: 1px   (values below equal the live site at 1440px)
- *   16:9 slide 1920w    --g-u: 2px
- *   16:9 slide 1280w    --g-u: 1.333px
- *   poster / social     --g-u: canvas-width / 720  (e.g. 1080w = 1.5px, A2 @150dpi 2480w = 3.44px)
- *   pptx / Keynote 13.33in deck  --g-u: 1pt (960pt wide canvas)
- *   print doc (A4/Letter)        --g-u: 0.75pt  (body 10.5pt, mono 7.5pt, title 24pt)
- * Set --g-u on <html> (style="--g-u:2px") for a whole-artifact format, or on any element that ALSO
- * has class "g-scale" (derived tokens are re-computed there). Setting --g-u on a plain child element
- * does nothing, because custom properties resolve var() where they are declared.
- */
-:root { --g-u: 1px; }
-:root, .g-scale {
+/* Design tokens. Colours use light-dark(), so data-g-theme can be nested. */
 
-  /* ── colour ───────────────────────────────────────────── */
-  --g-page: #ffffff;          /* the page behind the cards */
-  --g-card: #f6f6f4;          /* default card: warm off-white */
-  --g-card-mist: #dee8eb;     /* "mist" card: pale blue-grey (about / mission / investors) */
-  --g-card-navy: #1a1d34;     /* navy card: footer, dark statements */
-  --g-ink: #1a1d34;           /* headlines + card titles (navy, never pure black) */
-  --g-ink-hard: #111516;      /* hard ink on light media ("theme-dark") */
-  --g-mono-ink: #000000;      /* mono labels on light cards */
-  --g-text: #8a8a8a;          /* body / descriptions: mid grey */
-  --g-text-mist: #7c828f;     /* body on the mist card (cooler grey) */
-  --g-text-strong: #353a3b;   /* secondary text when grey is too faint */
-  --g-on-dark: #dee8eb;       /* text on navy */
-  --g-on-dark-faded: rgba(222,232,235,.6);
-  --g-on-media: #ffffff;      /* text on photos / video */
-  --g-on-media-faded: rgba(255,255,255,.6);
-  --g-rule: #cacaca;          /* table/list row rules */
-  --g-tick: #1a1d34;          /* the 14px registration ticks */
+:root,
+[data-g-theme="light"] { color-scheme: light; }
+[data-g-theme="dark"]  { color-scheme: dark; }
+[data-g-theme="auto"]  { color-scheme: light dark; }
 
-  /* chips (buttons) */
-  --g-chip-gray: #ebebeb;     /* + ink text: default on light cards */
-  --g-chip-dark: #282828;     /* + white text: on light media / hero */
-  --g-chip-white: #ffffff;    /* + ink text: on dark media */
-  --g-chip-blue: #cad4d9;     /* + ink text: on the mist card */
-  --g-chip-glass: rgba(247,247,245,.2); /* + white text + blur(7px): on media */
+:root {
+  /* ---- Surfaces: one tonal ladder per theme -------------------------- */
+  --g-surface:            light-dark(#ffffff, #121317);  /* page */
+  --g-container:          light-dark(#f8f9fc, #18191d);  /* cards, inputs, tonal buttons */
+  --g-container-high:     light-dark(#eff2f7, #212226);  /* hover of a container, nested block */
+  --g-container-higher:   light-dark(#e6eaf0, #2f3034);  /* selected row, track */
+  --g-container-highest:  light-dark(#e1e6ec, #45474d);  /* strongest neutral fill */
 
-  /* ── type ─────────────────────────────────────────────── */
-  /* Originals: Scto Grotesk A (Schick Toolbox) + Aeonik Mono (CoType), both commercial.
-     Free stand-ins: Inter + Geist Mono (Google Fonts). Tracking below is tuned for Inter;
-     with licensed Scto Grotesk A use the measured values: title -.05em, l -.05em, s -.03em. */
-  --g-sans: "Scto Grotesk A", "scto grotesk a - regular", "Inter", "Helvetica Neue", Arial, sans-serif;
-  --g-mono: "Aeonik Mono", "aeonik mono - medium", "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* ---- Text ---------------------------------------------------------- */
+  --g-on-surface:         light-dark(#121317, #f8f9fc);  /* headings, labels, primary text */
+  --g-on-surface-variant: light-dark(#45474d, #b2bbc5);  /* body copy, meta, subtitles */
+  --g-on-surface-faint:   #80868b;                       /* disabled label, same in both themes */
 
-  /* sizes at --g-u = 1px are the desktop site exactly */
-  --g-fs-mono: calc(10 * var(--g-u));      /* eyebrow, label, button, table cell, timecode */
-  --g-fs-s: calc(14 * var(--g-u));         /* body, description, nav */
-  --g-fs-m: calc(16 * var(--g-u));
-  --g-fs-l: calc(18 * var(--g-u));         /* footer tagline, article body */
-  --g-fs-title: calc(32 * var(--g-u));     /* card title (the "big" headline) */
-  --g-fs-xxl: calc(40 * var(--g-u));       /* rare; hero statement on long pages */
-  --g-fs-statement: calc(64 * var(--g-u)); /* off-site extension: posters/covers ONLY */
+  /* ---- Lines --------------------------------------------------------- */
+  --g-outline:            light-dark(rgb(33 34 38 / .12), rgb(230 234 240 / .12)); /* button rings, tab rules */
+  --g-outline-variant:    light-dark(rgb(33 34 38 / .06), rgb(230 234 240 / .06)); /* section + row hairlines */
 
-  --g-ls-title: -.04em;     /* Scto: -.05em (32px → -1.6px) */
-  --g-ls-l: -.035em;        /* Scto: -.05em */
-  --g-ls-s: -.015em;        /* Scto: -.03em (14px → -0.42px) */
-  --g-lh-title: 1.02;
-  --g-lh-s: 1.12;
-  --g-lh-mono: 1.18;
+  /* ---- Translucent surfaces ------------------------------------------ */
+  --g-surface-glass:      light-dark(rgb(255 255 255 / .18), rgb(18 19 23 / .18)); /* glass button on media */
+  --g-surface-veil:       light-dark(rgb(255 255 255 / .8),  rgb(18 19 23 / .8));  /* sticky header, menus */
+  --g-surface-veil-strong:light-dark(rgb(255 255 255 / .95), rgb(18 19 23 / .95)); /* dialogs, drawers */
 
-  /* ── shape ────────────────────────────────────────────── */
-  --g-r-card: calc(16 * var(--g-u));
-  --g-r-media: calc(4 * var(--g-u));   /* images nested inside a card */
-  --g-r-chip: calc(6 * var(--g-u));
+  /* ---- Action colours: primary is the INVERSE of the surface --------- */
+  --g-primary:            var(--g-on-surface);
+  --g-on-primary:         var(--g-surface);
 
-  /* ── layout ───────────────────────────────────────────── */
-  --g-site-pad: calc(34 * var(--g-u));   /* page edge → card (14px on phones) */
-  --g-card-pad: calc(22 * var(--g-u));   /* card edge → content (18px on phones) */
-  --g-gap: calc(16 * var(--g-u));        /* grid column gap (14px on phones) */
-  --g-stack: calc(40 * var(--g-u));      /* vertical gap between cards */
-  --g-cols: 12;                          /* 4 on phones / narrow posters */
-  --g-tick-w: calc(14 * var(--g-u));
-  --g-tick-h: max(1px, var(--g-u));
-  --g-tick-gap: calc(14 * var(--g-u));   /* tick → text below it (10px on phones) */
+  /* State layers are painted over the control, never a new fill colour */
+  --g-state-primary-hover: light-dark(rgb(230 234 240 / .12), rgb(33 34 38 / .12));
+  --g-state-primary-focus: light-dark(rgb(230 234 240 / .2),  rgb(33 34 38 / .2));
+  --g-state-hover:         light-dark(rgb(33 34 38 / .04), rgb(230 234 240 / .06));
+  --g-state-focus:         light-dark(rgb(33 34 38 / .12), rgb(230 234 240 / .16));
+  --g-state-press:         light-dark(rgb(33 34 38 / .06), rgb(230 234 240 / .12));
+  --g-disabled:            var(--g-container);
+  --g-on-disabled:         light-dark(rgb(33 34 38 / .2), rgb(230 234 240 / .2));
 
-  /* ── motion ───────────────────────────────────────────── */
-  --g-ease-ui: ease-in-out;              /* .35s colour / underline / chip */
-  --g-ease-slide: cubic-bezier(.33,1,.68,1);
-  --g-fade: .4s ease-out;
-  --g-fade-start: .6s;                   /* first item delay */
-  --g-fade-step: .1s;                    /* per-item stagger */
+  /* Text links start in the variant colour and darken / lighten on hover */
+  --g-link:               var(--g-on-surface-variant);
+  --g-link-hover:         light-dark(#212226, #f8f9fc);
+  --g-link-press:         light-dark(#18191d, #e1e6ec);
+
+  /* ---- Text on photography / video (theme independent) --------------- */
+  --g-on-media:           #ffffff;
+  --g-on-media-variant:   rgb(255 255 255 / .72);
+  --g-on-media-inverse:   #121317;
+  --g-on-media-inverse-variant: rgb(18 19 23 / .72);
+  --g-scrim:              #2f3034;
+
+  /* ---- The one accent: blue, for glyphs and data only ---------------- */
+  --g-accent:             #7f9fc8;
+  --g-accent-strong:      light-dark(#2b4fda, #9dd2ff);  /* accent as text / line on the surface */
+  --g-accent-gradient:    linear-gradient(45deg, #4d6c98 0%, #8fadd2 55%, #e6eef8 100%);
+
+  /* ---- Tinted section backgrounds (use sparingly, one per page) ------ */
+  --g-tint-grey:          light-dark(#f8f9fc, #212226);
+  --g-tint-blue:          light-dark(#f4faff, #1e2867);
+  --g-tint-green:         light-dark(#f6fff0, #005143);
+  --g-tint-yellow:        light-dark(#feffe1, #9e3d02);
+
+  /* ---- Status pairs (fill / text). Chips, notices, table cells ------- */
+  --g-info:               light-dark(#dcf1ff, #1e2867);
+  --g-on-info:            light-dark(#1e2867, #dcf1ff);
+  --g-success:            light-dark(#daf9d4, #005143);
+  --g-on-success:         light-dark(#005143, #daf9d4);
+  --g-warning:            light-dark(#fcffad, #d05600);
+  --g-on-warning:         light-dark(#9e3d02, #fcffad);
+  --g-error:              light-dark(#ffeef7, #990d0e);
+  --g-on-error:           light-dark(#7d0304, #ffeef7);
+  /* Status as a line or text directly on the surface */
+  --g-success-strong:     light-dark(#008052, #9be69a);
+  --g-warning-strong:     light-dark(#d05600, #fff350);
+  --g-error-strong:       light-dark(#be1c1b, #ffacc2);
+
+  /* ---- Data series (mid emphasis; same hue in both themes) ----------- */
+  --g-data-1:             #3c90ff;                        /* blue   */
+  --g-data-2:             #0ebc5f;                        /* green  */
+  --g-data-3:             #ffcf03;                        /* yellow */
+  --g-data-4:             #ff4c45;                        /* red    */
+  --g-data-5:             light-dark(#7372fe, #6a64fd);   /* purple */
+  --g-data-6:             light-dark(#ff88d3, #ff69c3);   /* pink   */
+  --g-data-neutral:       light-dark(#b2bbc5, #45474d);   /* grey: baselines, "other" */
+  --g-data-grid:          var(--g-outline-variant);
+
+  /* ---- Typography ---------------------------------------------------- */
+  --g-font: "Google Sans Flex", "Google Sans", "DM Sans", system-ui, Arial, Helvetica, sans-serif;
+  --g-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --g-font-icon: "Material Symbols Rounded";
+
+  /* Fluid factor: 0 at 768px, 1px at 1280px. The source snaps from the small
+     scale to the large one at 1280px; these tokens interpolate between 768
+     and 1280 so tablets don't get a phone-sized headline. */
+  --g-fl: calc((100vw - 768px) / 512);
+
+  /*            phone / tablet floor      growth              desktop cap    source step */
+  --g-fs-display-2: clamp(2.375rem,  calc(2.375rem + 110 * var(--g-fl)), 9.25rem);   /* heading-00  38 → 148 */
+  --g-fs-display-1: clamp(2.25rem,   calc(2.25rem  +  88 * var(--g-fl)), 7.75rem);   /* heading-0   36 → 124 */
+  --g-fs-hero:      clamp(2.125rem,  calc(2.125rem +  64 * var(--g-fl)), 6.125rem);  /* heading-1   34 → 98  */
+  --g-fs-h1:        clamp(2rem,      calc(2rem     +  40 * var(--g-fl)), 4.5rem);    /* heading-2   32 → 72  */
+  --g-fs-h2:        clamp(1.875rem,  calc(1.875rem +  24 * var(--g-fl)), 3.375rem);  /* heading-3   30 → 54  */
+  --g-fs-h3:        clamp(1.75rem,   calc(1.75rem  +  14 * var(--g-fl)), 2.625rem);  /* heading-4   28 → 42  */
+  --g-fs-h4:        clamp(1.625rem,  calc(1.625rem +   6 * var(--g-fl)), 2rem);      /* heading-5   26 → 32  */
+  --g-fs-h5:        clamp(1.5rem,    calc(1.5rem   +   4 * var(--g-fl)), 1.75rem);   /* heading-6   24 → 28  */
+  --g-fs-h6:        clamp(1.375rem,  calc(1.375rem +   2 * var(--g-fl)), 1.5rem);    /* heading-7   22 → 24  */
+  --g-fs-title-l:   clamp(1.25rem,   calc(1.25rem  +   2 * var(--g-fl)), 1.375rem);  /* heading-8   20 → 22  */
+  --g-fs-title:     clamp(1.125rem,  calc(1.125rem +   2 * var(--g-fl)), 1.25rem);   /* heading-9   18 → 20  */
+  --g-fs-body:      1.09375rem;  /* 17.5px */
+  --g-fs-small:     0.90625rem;  /* 14.5px */
+  --g-fs-micro:     0.625rem;    /* 10px, uppercase labels and legal only */
+
+  /* Line-height and tracking: the small-screen set. The ≥1024px set is below. */
+  --g-lh-display: 1.06;  --g-ls-display: -.006em;
+  --g-lh-hero:    1.06;  --g-ls-hero:    -.0094em;
+  --g-lh-h1:      1.06;  --g-ls-h1:      -.0107em;
+  --g-lh-h2:      1.06;  --g-ls-h2:      -.0063em;
+  --g-lh-h3:      1.06;  --g-ls-h3:      -.0078em;
+  --g-lh-h4:      1.08;  --g-ls-h4:      -.0087em;
+  --g-lh-h5:      1.08;  --g-ls-h5:      -.0058em;
+  --g-lh-h6:      1.12;  --g-ls-h6:      -.0065em;
+  --g-lh-title-l: 1.14;  --g-ls-title-l: -.0044em;
+  --g-lh-title:   1.45;  --g-ls-title:   -.0039em;
+  --g-lh-body:    1.45;  --g-ls-body:    .0119em;
+  --g-lh-small:   1.45;  --g-ls-small:   .0114em;
+  --g-lh-micro:   1.45;  --g-ls-micro:   .0092em;
+  --g-ls-label:   .0145em;   /* button and link labels at 14.5px */
+
+  /* Weights: only these three. Never 600+ for headings. */
+  --g-w-regular: 400;
+  --g-w-medium:  450;   /* buttons, links, some headings */
+  --g-w-strong:  500;   /* most headings, nav, card titles */
+
+  /* ---- Space (px: 4 8 16 24 28 36 40 48 60 64 72 80 88 120 180) ------ */
+  --g-space-1: .25rem;  --g-space-2: .5rem;   --g-space-3: 1rem;    --g-space-4: 1.5rem;
+  --g-space-5: 1.75rem; --g-space-6: 2.25rem; --g-space-7: 2.5rem;  --g-space-8: 3rem;
+  --g-space-9: 3.75rem; --g-space-10: 4rem;   --g-space-11: 4.5rem; --g-space-12: 5rem;
+  --g-space-13: 5.5rem; --g-space-14: 7.5rem; --g-space-15: 11.25rem;
+
+  /* ---- Grid: 12 columns ---------------------------------------------- */
+  --g-margin: 1.75rem;        /* 28 → 40 (≥1024) → 72 (≥1280) */
+  --g-gutter: 1.75rem;        /* 28 → 40 (≥1024) → 48 (≥1280) → 64 (≥1728) */
+  --g-max:    1296px;         /* content width; 1584px at ≥1728 */
+
+  /* Vertical rhythm between page sections */
+  --g-section-lg: 5.5rem;     /* 88 → 120 (≥768) → 180 (≥1280): before the footer, between chapters */
+  --g-section-md: 1.75rem;    /* 28 → 40 (≥1024) → 72 (≥1280): default section padding */
+  --g-section-sm: 1rem;       /* 16 → 28 (≥1024) → 60 (≥1280) */
+  --g-head-gap:   2.25rem;    /* 36 → 60 (≥1280): section header to its content */
+
+  /* ---- Shape --------------------------------------------------------- */
+  --g-r-xs: 4px;     /* text-link focus box */
+  --g-r-sm: 8px;     /* badges, small tiles, inset tables */
+  --g-r-md: 16px;    /* images, video, quotes, notices, textareas */
+  --g-r-lg: 24px;    /* cards, icon tiles, panels, menus, dialogs */
+  --g-r-xl: 36px;
+  --g-r-2xl: 48px;
+  --g-r-full: 9999px;/* every button, input, chip, tab pill */
+
+  /* ---- Sizes --------------------------------------------------------- */
+  --g-header-h:  64px;
+  --g-ctl-h:     48px;   /* default button / input */
+  --g-ctl-h-sm:  34px;   /* compact button / chip */
+  --g-icon-xs: 12px; --g-icon-sm: 18px; --g-icon-md: 24px; --g-icon-lg: 36px; --g-icon-xl: 48px; --g-icon-2xl: 56px;
+  --g-tile:      100px;  /* outlined icon tile */
+
+  /* ---- Elevation: there is none -------------------------------------- */
+  --g-ring:       0 0 0 1px var(--g-outline);                                  /* outlined button, focused input */
+  --g-focus-ring: 0 0 0 2px var(--g-on-primary), 0 0 0 4px var(--g-primary);   /* keyboard focus */
+  --g-blur-glass: blur(6px);
+  --g-blur-bar:   blur(12px);
+  --g-blur-menu:  blur(20px);
+
+  /* ---- Motion -------------------------------------------------------- */
+  --g-ease:     cubic-bezier(.4, 0, .2, 1);    /* standard */
+  --g-ease-out: cubic-bezier(.16, 1, .3, 1);   /* menus, drawers, reveals */
+  --g-dur-1: .15s;   /* expand / collapse */
+  --g-dur-2: .2s;    /* colour */
+  --g-dur-3: .3s;    /* state layers, opacity, image zoom */
 }
 
-@media (max-width: 899px) {
-  :root:not(.g-fixed) {
-    --g-site-pad: 14px;
-    --g-card-pad: 18px;
-    --g-gap: 14px;
-    --g-cols: 4;
-    --g-tick-gap: 10px;
-    --g-fs-title: 22px;     /* card title drops to 22px / -0.069rem / 1.08 */
-    --g-lh-title: 1.08;
-    --g-fs-s: 13.5px;
+@media (min-width: 768px) {
+  :root { --g-section-lg: 7.5rem; }
+}
+@media (min-width: 1024px) {
+  :root {
+    --g-margin: 2.5rem; --g-gutter: 2.5rem;
+    --g-section-md: 2.5rem; --g-section-sm: 1.75rem;
+    /* large-screen line-height and tracking */
+    --g-lh-display: .98;   --g-ls-display: -.0231em;
+    --g-lh-hero:    .98;   --g-ls-hero:    -.0272em;
+    --g-lh-h1:      1;     --g-ls-h1:      -.024em;
+    --g-lh-h2:      1.04;  --g-ls-h2:      -.0225em;
+    --g-lh-h3:      1.04;  --g-ls-h3:      -.0233em;
+    --g-lh-h4:      1.06;  --g-ls-h4:      -.017em;
+    --g-lh-h5:      1.08;  --g-ls-h5:      -.0071em;
+    --g-lh-h6:      1.08;  --g-ls-h6:      -.007em;
+    --g-lh-title-l: 1.12;  --g-ls-title-l: -.0072em;
+    --g-ls-title:   -.0044em;
   }
 }
-
-/* Dark mode: taken from the site's own color-scheme=dark rules */
-/* fixed formats (decks, posters, print) opt out of auto-dark with class="g-fixed" on <html> */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(.g-fixed) { --g-page:#07070d; --g-card:#0e0f19; --g-card-mist:#10132a; --g-card-navy:#0e0f19;
-    --g-ink:#ffffff; --g-mono-ink:#ffffff; --g-text:#c1c9cc; --g-text-mist:#7c828f;
-    --g-tick:#dee8eb; --g-rule:#2a2d40; --g-chip-gray:#10132a; --g-chip-blue:#10132a; }
+@media (min-width: 1280px) {
+  :root {
+    --g-margin: 4.5rem; --g-gutter: 3rem;
+    --g-section-lg: 11.25rem; --g-section-md: 4.5rem; --g-section-sm: 3.75rem;
+    --g-head-gap: 3.75rem;
+  }
 }
-:root[data-theme="dark"] { --g-page:#07070d; --g-card:#0e0f19; --g-card-mist:#10132a; --g-card-navy:#0e0f19;
-  --g-ink:#ffffff; --g-mono-ink:#ffffff; --g-text:#c1c9cc; --g-text-mist:#7c828f;
-  --g-tick:#dee8eb; --g-rule:#2a2d40; --g-chip-gray:#10132a; --g-chip-blue:#10132a; }
+@media (min-width: 1728px) {
+  :root { --g-gutter: 4rem; --g-max: 1584px; }
+}
+
+/* ---- Compact density (extension): dashboards, tools, data-heavy screens.
+   The source uses its 14.5px / 34px "compact" controls inside cards and the
+   header; this makes them the default for a whole region. ---------------- */
+[data-g-density="compact"] {
+  --g-fs-body: 0.90625rem;       /* 14.5px */
+  --g-ls-body: .0114em;
+  --g-ctl-h: 34px;
+  --g-head-gap: 1.5rem;
+  --g-tile: 48px;
+}
