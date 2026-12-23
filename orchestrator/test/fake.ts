@@ -63,7 +63,7 @@ export function setup() {
   const make = () => new Orchestrator({
     soler, registryFile, workersFile: join(dir, "state", "workers.json"),
     consent: new Consent(async () => world.chat),
-    transcript: async (path) => world.panes.find((p) => p.sessionId === path)?.log ?? [],
+    transcript: async (path) => [...(world.panes.find((p) => p.sessionId === path)?.log ?? [])],
     sleep: async (ms) => { world.clock += ms; }, now: () => ++world.clock,
   });
   return { world, make, orchestrator: make(), sends: () => world.calls.filter((c) => c.startsWith("send")), replies: () => world.calls.filter((c) => c.startsWith("reply")) };

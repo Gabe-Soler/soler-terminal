@@ -172,6 +172,8 @@ describe("2. takeover", () => {
     const { world, orchestrator, sends } = await idle();
     world.pane().screen = "something unfamiliar";
     await refused(orchestrator.sendToWorker("alpha", "More"), /can't tell/);
+    world.says("go ahead");
+    await refused(orchestrator.sendToWorker("alpha", "More", "go ahead"), /can't tell/);
     expect(sends()).toHaveLength(1);
   });
 
