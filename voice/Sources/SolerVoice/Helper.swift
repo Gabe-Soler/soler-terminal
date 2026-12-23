@@ -43,18 +43,11 @@ import FluidAudio
             async let voice: Void = mouth.load()
             async let room: Void = sound.load()
             _ = try await (hearing, voice, room)
+            sound.onRevive = { [mouth] in mouth.resume() }
+            sound.onFailure = { [weak self] in self?.fail($0) }
             try listen(recording: recording.map(Self.play))
             ready = true
             showState()
-            // Headphones going on or off stops the engine, so it's started again on the new device.
-            for await _ in NotificationCenter.default.notifications(named: .AVAudioEngineConfigurationChange).map({ _ in () }) {
-                guard recording == nil, !sound.isRunning else { continue }
-                stopSpeaking()
-                self.hearing = false
-                await ears.reset()
-                try listen(recording: nil)
-                showState()
-            }
         } catch { fail(error) }
         await commands.value
     }
@@ -73,7 +66,8 @@ import FluidAudio
     }
 
     private func applyMute() {
-        if muted { return sound.closeMicrophone() }
+        // Closing it makes AirPods change mode, which would cut off a reply, so that waits for the end. Until then it's ignored.
+        if muted { return speaking == nil ? sound.closeMicrophone() : () }
         do { try sound.openMicrophone() } catch { fail(error) }
     }
 
@@ -148,6 +142,7 @@ import FluidAudio
     }
 
     private func showState() {
+        if ready, muted { applyMute() }
         let state = !ready ? "loading" : hearing ? "hearing" : speaking != nil ? "speaking" : "listening"
         guard state != shown else { return }
         shown = state

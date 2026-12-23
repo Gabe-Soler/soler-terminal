@@ -47,6 +47,8 @@ import Observation
             async let room: Void = sound.load()
             _ = try await (hearing, voice, room)
             try startBrain()
+            sound.onRevive = { [mouth] in mouth.resume() }
+            sound.onFailure = { [weak self] in self?.fail($0) }
             let audio = try sound.start(recording: recording, attaching: mouth.attach)
             state = .listening
             if muted { sound.closeMicrophone() }

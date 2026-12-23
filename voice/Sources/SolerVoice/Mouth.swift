@@ -75,6 +75,11 @@ import FluidAudio
         player.pause()
     }
 
+    /// Carries on after the engine has been stopped and started.
+    func resume() {
+        if playing, !held { player.play() }
+    }
+
     func release() {
         guard held else { return }
         held = false

@@ -2,7 +2,7 @@
 
 Two things from one package:
 
-- **A helper for the orchestrator chat.** Build it once with `./build.sh`, then press **Talk** in the chat (⌃⌘J). The chat server runs it while voice is on. It gets no access to Soler, and it quits, closing the microphone, when voice is turned off, the chat is closed or the server stops. The microphone is also closed while the chat is muted (⌥M) or hidden.
+- **A helper for the orchestrator chat.** Build it once with `./build.sh`, then press **Talk** in the chat (⌃⌘J). The chat server runs it while voice is on. It gets no access to Soler, and it quits, closing the microphone, when voice is turned off, the chat is closed or the server stops. The microphone is also closed while the chat is muted (⌥M) or hidden. If a reply is playing it's ignored at once, and closed when the reply ends.
 - **A standalone app** for trying the voice and timing it.
 
 ```bash
