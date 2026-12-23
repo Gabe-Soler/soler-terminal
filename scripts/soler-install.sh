@@ -44,6 +44,9 @@ if [[ "$BUILD" -eq 1 ]]; then
   export CMUX_GHOSTTYKIT_PREPROVISIONED=1
   export CMUX_DEV_BACKEND_MODE=local
   export CMUX_WIREGUARD_GO_REQUIRE=0
+  # cmux deletes old published builds of its Cloud client, which Soler has
+  # switched off. Bundle the nearest older one that is still available.
+  export CMUX_TUI_CLIENT_MAX_FALLBACK=20
   (cd "$ROOT" && ./scripts/reload.sh --tag gmux --release --build-only --no-global-cli-links)
 fi
 
