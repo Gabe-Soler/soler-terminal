@@ -73,6 +73,7 @@ group("scan", () => {
 test.each([
   ["---\ntitle: x\n---\n# Hi\n\nReal text here now.", "Real text here now."],
   ["```sh\nnpm install some thing\n```\n<div>\n\nA [linked](http://x) tool for `code`.", "A linked tool for code."],
+  ["# T\n\nA tool that wraps its\nlines at eighty. Then more.\n\nNext.", "A tool that wraps its lines at eighty."],
   ["# Only a title\n- a list item here", ""],
   [`${"word ".repeat(60)}`, `${"word ".repeat(27)}word…`],
 ])("describes %p", (markdown, expected) => expect(describe(markdown)).toBe(expected));

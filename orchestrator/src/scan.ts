@@ -26,10 +26,13 @@ export async function findRepos(root: string, depth = 0): Promise<string[]> {
 /** The first plain sentence of a README or CLAUDE.md. */
 export function describe(markdown: string): string {
   let fenced = false;
-  for (const line of markdown.replace(/<!--[\s\S]*?-->/g, "").split("\n")) {
+  const lines = markdown.replace(/<!--[\s\S]*?-->/g, "").split("\n");
+  for (const [index, line] of lines.entries()) {
     if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
     if (fenced || /^\s*(#|>|\||[-*+] |\d+\. |!\[|\[!|<|={3,}|-{3,}|@)/.test(line) || /^\w+:/.test(line)) continue;
-    const text = line
+    // The rest of the paragraph, for READMEs that wrap their lines.
+    const end = lines.findIndex((next, i) => i > index && !/^\s*[\p{L}\p{N}("'*_`[]/u.test(next));
+    const text = lines.slice(index, end < 0 ? undefined : end).join(" ")
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/<[^>]+>/g, "").replace(/[*_`]/g, "").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
     if (text.split(" ").length < 3) continue;

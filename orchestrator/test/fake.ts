@@ -23,6 +23,7 @@ export function setup() {
     dir, registryFile, clock: 1_000_000, panes: [] as Pane[], items: [] as FeedItem[], chat: [] as Entry[],
     calls: [] as string[], created: [] as { cwd: string; command: string; title: string }[],
     onStart: (_pane: Pane) => {},
+    onSleep: () => {},
     /** What the worker does when a message arrives. */
     onSend: (pane: Pane, text: string) => { world.log(pane, "human", text); pane.state = "working"; },
     onReply: (item: FeedItem, decision: FeedItem["decision"]) => { item.status = "resolved"; item.decision = decision; },
@@ -64,7 +65,7 @@ export function setup() {
     soler, registryFile, workersFile: join(dir, "state", "workers.json"),
     consent: new Consent(async () => world.chat),
     transcript: async (path) => [...(world.panes.find((p) => p.sessionId === path)?.log ?? [])],
-    sleep: async (ms) => { world.clock += ms; }, now: () => ++world.clock,
+    sleep: async (ms) => { world.clock += ms; world.onSleep(); }, now: () => ++world.clock,
   });
   return { world, make, orchestrator: make(), sends: () => world.calls.filter((c) => c.startsWith("send")), replies: () => world.calls.filter((c) => c.startsWith("reply")) };
 }

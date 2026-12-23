@@ -93,7 +93,7 @@ describe("workers", () => {
   test("waiting returns as soon as the worker needs the user", async () => {
     const { world, orchestrator } = setup();
     await orchestrator.startWorker("alpha", "One");
-    setTimeout(() => world.asks(world.pane()), 0);
+    world.onSleep = () => { world.onSleep = () => {}; world.asks(world.pane()); };
     expect(await orchestrator.readWorker("alpha", 50)).toMatchObject({ state: "waiting_for_user" });
   });
 
