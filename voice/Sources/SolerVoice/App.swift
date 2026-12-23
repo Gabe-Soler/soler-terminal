@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct VoiceTestApp: App {
+struct SolerVoiceApp: App {
     @State private var conversation = Conversation()
     var body: some Scene {
         Window("Soler Voice Test", id: "main") { ConversationView(conversation: conversation) }

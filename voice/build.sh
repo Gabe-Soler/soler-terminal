@@ -11,12 +11,12 @@ swift build --disable-keychain --disable-netrc -c release
 app="build/Soler Voice Test.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
-cp .build/release/VoiceTest "$app/Contents/MacOS/"
+cp .build/release/SolerVoice "$app/Contents/MacOS/"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleExecutable</key><string>VoiceTest</string>
+  <key>CFBundleExecutable</key><string>SolerVoice</string>
   <key>CFBundleIdentifier</key><string>com.gabesoler.soler-voice-test</string>
   <key>CFBundleName</key><string>Soler Voice Test</string>
   <key>CFBundlePackageType</key><string>APPL</string>

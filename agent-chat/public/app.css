@@ -920,3 +920,18 @@ details.thinking .t-body { white-space: pre-wrap; font-size: calc(var(--font-siz
   position: static; width: 100%; max-width: 100%; min-height: 300px;
 }
 .gallery-picker-static .model-picker-shell { height: 340px; }
+.voice-start {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-dim); font: inherit; font-size: calc(var(--font-size-base) - 2px); cursor: default;
+}
+.voice-start:hover { background: var(--bg-hover); color: var(--fg); }
+.voice-bar { display: flex; align-items: center; gap: 8px; padding: 0 6px 8px; font-size: calc(var(--font-size-base) - 1.5px); color: var(--green); }
+.voice-bar.muted, .voice-bar.loading { color: var(--text-dim); }
+.voice-bar.hearing { color: var(--red, #ff5f57); }
+.voice-bar.speaking { color: var(--accent); }
+.voice-bar svg { flex: none; }
+.voice-state { flex: 1; min-width: 0; color: var(--fg); }
+.voice-bar button { padding: 3px 9px; border: 0; border-radius: 6px; background: var(--bg-hover); color: var(--fg); font: inherit; font-size: calc(var(--font-size-base) - 2px); cursor: default; }
+.voice-bar button:focus-visible, .voice-start:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.voice-bar kbd { color: var(--text-dim); font: inherit; }
+.voice-problem { padding: 0 6px 8px; color: var(--amber); font-size: calc(var(--font-size-base) - 1.5px); }

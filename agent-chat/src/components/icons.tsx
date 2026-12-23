@@ -20,6 +20,16 @@ export function basename(p: string): string {
   return t.split("/").pop() || t || "~";
 }
 
+export function Mic({ off = false }: { off?: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <rect x="5.75" y="1.75" width="4.5" height="7.5" rx="2.25" />
+      <path d="M3.25 7.5a4.75 4.75 0 0 0 9.5 0M8 12.25v2" />
+      {off ? <path d="M2.5 2.5l11 11" /> : null}
+    </svg>
+  );
+}
+
 function Dot({ id }: { id: string }) {
   return <span className="dot" style={{ background: colorFor(id), color: colorFor(id) }} />;
 }

@@ -10,6 +10,8 @@ import FluidAudio
     /// Made ahead of time, because loading the voice into a session takes a moment.
     private var next: Task<PocketTtsSession, Error>?
     private var speaking: Task<Void, Error>?
+    private var held = false
+    private var playing = false
 
     func load() async throws {
         try await models.initialize()
@@ -18,6 +20,7 @@ import FluidAudio
     }
 
     func attach(to engine: AVAudioEngine) {
+        player.engine?.detach(player)
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
     }
@@ -43,7 +46,7 @@ import FluidAudio
                 for try await frame in session.frames {
                     try Task.checkCancellation()
                     play(frame.samples)
-                    if !started { started = true; player.play(); firstSound() }
+                    if !started { started = true; playing = true; if !held { player.play() }; firstSound() }
                 }
                 try Task.checkCancellation()
                 if started { await heardAll() }
@@ -58,7 +61,21 @@ import FluidAudio
     func stop() {
         speaking?.cancel()
         speaking = nil
+        playing = false
+        held = false
         player.stop()
+    }
+
+    /// Goes quiet as soon as the user makes a sound, keeping its place in case it was only a cough.
+    func hold() {
+        held = true
+        player.pause()
+    }
+
+    func release() {
+        guard held else { return }
+        held = false
+        if playing { player.play() }
     }
 
     private func buffer(_ samples: [Float]) -> AVAudioPCMBuffer {

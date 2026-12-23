@@ -1,11 +1,12 @@
 import { preferenceStorage, draftStorage } from "../browser-storage";
 import { WorkerStrip } from "./WorkerStrip";
+import { VoiceBar } from "./VoiceBar";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useCtx } from "../context";
 import { agentChatText } from "../i18n";
 import { readStoredProviderOptions, persistOptionsSnapshot, updateStoredProviderOption } from "../options-store";
 import { composerDraftKey, routedToTranscript, transcriptComposerLocked, type OptionValue, type SessionOption } from "../session";
-import { ArrowUp } from "./icons";
+import { ArrowUp, Mic } from "./icons";
 import { isCtrlJ, insertNewlineAtCaret, useCommandMenu } from "./CommandMenu";
 import { optionAcceptsValue, optionsForSelectedModel } from "./options";
 import { StatusRow } from "./StatusRow";
@@ -57,7 +58,7 @@ function useStickToBottom(scrollRef: RefObject<HTMLDivElement | null>, stickRef:
 }
 
 export function Chat() {
-  const { ready, connectionEpoch, providers, capabilities, providerOptions, session, routing, blocks, options, actions, commands, filesByCwd, fileDiffs, fileDiffErrors, ctrlJ, forkPending, handoffPending, reply, stop, typing, workers, openWorker, focusTerminal, setOption, fork, handoff, compose, requestProviderOptions, requestProviderCommands, requestFiles, requestFileDiff } = useCtx();
+  const { ready, connectionEpoch, providers, capabilities, providerOptions, session, routing, blocks, options, actions, commands, filesByCwd, fileDiffs, fileDiffErrors, ctrlJ, forkPending, handoffPending, reply, stop, typing, workers, openWorker, voice, setVoice, focusTerminal, setOption, fork, handoff, compose, requestProviderOptions, requestProviderCommands, requestFiles, requestFileDiff } = useCtx();
   const [text, setText] = useState(() => draftStorage.getItem(composerDraftKey) || "");
   const [openOptionId, setOpenOptionId] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -144,6 +145,9 @@ export function Chat() {
   const chatActions = (
     <div className="chat-actions">
       {running ? <button id="stop-btn" type="button" onClick={stop}>Stop</button> : null}
+      {orchestrator && voice.state === "off" ? (
+        <button className="voice-start" type="button" onClick={() => setVoice({ on: true })}><Mic /> {agentChatText("voiceTalk")}</button>
+      ) : null}
       <button className="send" type="button" aria-label="Send" disabled={composerLocked || !text.trim()} onClick={submit}>
         <ArrowUp />
       </button>
@@ -190,6 +194,7 @@ export function Chat() {
             <button className="terminal-attention-btn" type="button" onClick={focusTerminal}>{agentChatText("answerInTerminal")}</button>
           </div>
         ) : null}
+        {orchestrator ? <VoiceBar voice={voice} running={running} onAction={setVoice} /> : null}
         <div id="chat-card">
           <div className="input-wrap chat-text-wrap">
             <textarea

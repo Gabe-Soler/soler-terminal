@@ -1,5 +1,5 @@
 import Testing
-@testable import VoiceTest
+@testable import SolerVoice
 
 @Test(arguments: ["Yes.", "Can you hear me?", "Stop!", "Fix the menu. Then the footer."]) func completeSentencesEndTheTurn(said: String) {
     #expect(Ears.soundsFinished(said))

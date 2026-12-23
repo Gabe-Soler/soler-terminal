@@ -48,6 +48,7 @@ import Observation
             try startBrain()
             let audio = try sound.start(recording: recording, attaching: mouth.attach)
             state = .listening
+            if muted { sound.closeMicrophone() }
             listening = Task {
                 for await samples in audio {
                     if muted { continue }
@@ -86,6 +87,9 @@ import Observation
     private func muteChanged() {
         Task { await ears.reset() }
         if state == .hearing { state = .listening }
+        guard state != .off, state != .loading else { return }
+        if muted { return sound.closeMicrophone() }
+        do { try sound.openMicrophone() } catch { fail(error) }
     }
 
     private func handle(_ event: Ears.Event) {

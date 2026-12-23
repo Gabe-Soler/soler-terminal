@@ -1,5 +1,5 @@
 import Testing
-@testable import VoiceTest
+@testable import SolerVoice
 
 private func split(_ text: String, by size: Int) -> [String] {
     var sentences = Sentences(), out: [String] = [], rest = Substring(text)

@@ -1,5 +1,6 @@
 import { cmuxRpc } from "./cmux-rpc";
 import { ORCHESTRATOR_SESSION_ID, OrchestratorNews, orchestratorLaunch } from "./orchestrator";
+import { OrchestratorVoice } from "./voice";
 import { initializeAgentPath } from "./path-environment";
 import type {
   Adapter,
@@ -419,11 +420,9 @@ function createSession(
     sockets: new Set(),
     createdAt: Date.now(),
     emit(evt: AgentEvent) {
-      if (evt.kind === "done") {
-        emitDoneAfterFiles(sess, evt);
-        return;
-      }
-      emitSessionEvent(sess, evt);
+      if (evt.kind === "done") emitDoneAfterFiles(sess, evt);
+      else emitSessionEvent(sess, evt);
+      if (sess.id === ORCHESTRATOR_SESSION_ID) orchestratorVoice?.event(evt);
     },
     resetHistory() {
       resetSessionHistory(sess);
@@ -450,6 +449,9 @@ function createSession(
 }
 
 let orchestratorNews: OrchestratorNews | undefined;
+let orchestratorVoice: OrchestratorVoice | undefined;
+/** Long enough to reload the page, so closing the chat turns the microphone off but reloading it does not. */
+const VOICE_CLOSE_MS = 5_000;
 
 /** The page doesn't get the panes. They stay here, so it can't ask for one that isn't a worker's. */
 function orchestratorWorkers(): string {
@@ -466,7 +468,16 @@ export function openOrchestratorSession(): Session {
   sess.events = launch.history();
   capSessionEvents(sess);
   refreshSession(sess);
-  orchestratorNews = new OrchestratorNews(() => sess.status === "running", (text) => sendPrompt(sess, text), () => {
+  orchestratorVoice = new OrchestratorVoice({
+    running: () => sess.status === "running",
+    send: (text) => sendPrompt(sess, text),
+    stop: () => sess.adapter.stop(sess),
+    show: (voice) => {
+      const payload = JSON.stringify({ kind: "voice", voice });
+      for (const ws of sess.sockets) ws.send(payload);
+    },
+  });
+  orchestratorNews = new OrchestratorNews(() => sess.status === "running" || orchestratorVoice!.busy, (text) => sendPrompt(sess, text), () => {
     const payload = orchestratorWorkers();
     for (const ws of sess.sockets) ws.send(payload);
   });
@@ -1559,6 +1570,10 @@ export function emitDoneAfterFilesForTest(sess: Session, evt: Extract<AgentEvent
   emitDoneAfterFiles(sess, evt);
 }
 
+export function orchestratorVoiceForTest() {
+  return orchestratorVoice!;
+}
+
 export function sendPromptForTest(sess: Session, prompt: string) {
   sendPrompt(sess, prompt);
 }
@@ -2264,6 +2279,7 @@ function startServer() {
       if (sess) {
         sess.sockets.delete(ws);
         scheduleTranscriptDispose(sess);
+        if (sess.id === ORCHESTRATOR_SESSION_ID) setTimeout(() => { if (!sess.sockets.size) orchestratorVoice?.off(); }, VOICE_CLOSE_MS);
       }
       },
       message(ws, raw) {
@@ -2479,6 +2495,15 @@ export function handleSessionMessage(ws: Bun.ServerWebSocket<WsData>, msg: any) 
       if (msg.sessionId === ORCHESTRATOR_SESSION_ID) orchestratorNews?.typed();
       break;
     }
+    case "voice": {
+      // Only from the orchestrator's own page.
+      if (ws.data.subscribed !== ORCHESTRATOR_SESSION_ID || !orchestratorVoice) break;
+      if (msg.on === true) orchestratorVoice.on();
+      else if (msg.on === false) orchestratorVoice.off();
+      else if (typeof msg.muted === "boolean") orchestratorVoice.mute(msg.muted);
+      else if (typeof msg.visible === "boolean") orchestratorVoice.seen(msg.visible);
+      break;
+    }
     case "subscribe": {
       const sessionId = String(msg.sessionId);
       const existing = sessions.get(sessionId);
@@ -2497,6 +2522,7 @@ export function handleSessionMessage(ws: Bun.ServerWebSocket<WsData>, msg: any) 
         events: sess.events,
       }));
       if (sess.id === ORCHESTRATOR_SESSION_ID) ws.send(orchestratorWorkers());
+      if (sess.id === ORCHESTRATOR_SESSION_ID) ws.send(JSON.stringify({ kind: "voice", voice: orchestratorVoice?.status }));
       refreshSession(sess);
       break;
     }

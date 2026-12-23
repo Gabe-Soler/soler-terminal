@@ -35,6 +35,7 @@ mkdirSync(join(root, "claude"));
 writeFileSync(join(root, "idle.ts"), "for await (const _ of console) {}");
 writeFileSync(join(root, "claude", "settings.json"), JSON.stringify({ model: "opus", effortLevel: "high" }));
 Object.assign(process.env, {
+  SOLER_VOICE: join(root, "voice"),
   SOLER_ORCHESTRATOR_WATCH: join(root, "idle.ts"),
   PATH: `${bin}${delimiter}${process.env.PATH}`, SOLER_ORCHESTRATOR_HOME: home, CLAUDE_CONFIG_DIR: join(root, "claude"),
   ANTHROPIC_API_KEY: "test", ANTHROPIC_AUTH_TOKEN: "test",
@@ -49,7 +50,7 @@ const option = (sess: any, id: string) => sess.events.findLast((e: any) => e.kin
 const valueAfter = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
 
 try {
-  const { openOrchestratorSession, sendPromptForTest } = await import("../server");
+  const { openOrchestratorSession, orchestratorVoiceForTest, sendPromptForTest } = await import("../server");
   const { OrchestratorNews, orchestratorLaunch } = await import("../orchestrator");
 
   assert.throws(() => openOrchestratorSession(), /isn't set up/);
@@ -137,6 +138,14 @@ try {
   assert.equal(valueAfter(launches()[1].args, "--model"), "claude-sonnet-5-6");
   // If Claude Code runs something else anyway, the picker follows it.
   await until(() => option(sess, "model")?.value === "claude-opus-5-6", "label follows the running model");
+  // Voice hears where each reply starts and ends.
+  const spoken = join(root, "spoken");
+  writeFileSync(join(root, "voice"), `#!/bin/sh\nexec cat > '${spoken}'\n`);
+  chmodSync(join(root, "voice"), 0o755);
+  orchestratorVoiceForTest().on();
+  sendPromptForTest(sess, "out loud");
+  await until(() => existsSync(spoken) && /"reply"[^]*"end"/.test(readFileSync(spoken, "utf8")), "voice hears the whole reply");
+  orchestratorVoiceForTest().off();
   sess.adapter.dispose(sess);
   console.log("orchestrator launch, resume and history assertions passed");
 } finally {

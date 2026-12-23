@@ -173,6 +173,9 @@ export interface SessionSummary {
 }
 
 /** A Claude the orchestrator started, and what it's doing. */
+export interface VoiceStatus { state: "off" | "loading" | "listening" | "hearing" | "speaking"; muted: boolean; problem?: string }
+export type VoiceAction = { on: boolean } | { muted: boolean } | { visible: boolean };
+
 export interface WorkerSummary { id: string; state: string; job?: string }
 
 export interface QueuedAgentMessage { id: string; from: string; body: string }
@@ -268,6 +271,7 @@ export interface SessionState {
   session: SessionSummary | null;
   routing: RouteStatus | null;
   workers: WorkerSummary[];
+  voice: VoiceStatus;
   blocks: Block[];
   options: SessionOption[];
   actions: SessionActions;
@@ -287,6 +291,7 @@ export interface SessionState {
   reply(text: string): boolean;
   stop(): void;
   typing(): void;
+  setVoice(action: VoiceAction): void;
   /** Shows a worker's pane. */
   openWorker(id: string): void;
   /** Focuses the terminal pane behind a terminal chat view. */
@@ -393,6 +398,7 @@ export function useSession(): SessionState {
   const [ctrlJ, setCtrlJ] = useState<CtrlJMode>("newline");
   const [phase, setPhase] = useState<"composer" | "chat">(routedSessionId ? "chat" : "composer");
   const [workers, setWorkers] = useState<WorkerSummary[]>([]);
+  const [voice, setVoiceStatus] = useState<VoiceStatus>({ state: "off", muted: false });
   const [session, setSession] = useState<SessionSummary | null>(null);
   const [routing, setRouting] = useState<RouteStatus | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -673,6 +679,9 @@ export function useSession(): SessionState {
               setSession((s) => (s ? { ...s, status: msg.status } : s));
             }
             break;
+          case "voice":
+            setVoiceStatus(msg.voice);
+            break;
           case "workers":
             setWorkers(Array.isArray(msg.workers) ? msg.workers : []);
             break;
@@ -913,6 +922,7 @@ export function useSession(): SessionState {
   const focusTerminal = useCallback(() => {
     if (sessionIdRef.current) sendRaw({ op: "focus-terminal", sessionId: sessionIdRef.current });
   }, [sendRaw]);
+  const setVoice = useCallback((action: VoiceAction) => sendRaw({ op: "voice", ...action }), [sendRaw]);
   const openWorker = useCallback((id: string) => sendRaw({ op: "open-worker", worker: id }), [sendRaw]);
   /** Lets the orchestrator hold its news back while the user is writing. */
   const typing = useCallback(() => {
@@ -1026,6 +1036,7 @@ export function useSession(): SessionState {
     session,
     routing,
     workers,
+    voice,
     blocks,
     options,
     actions,
@@ -1045,6 +1056,7 @@ export function useSession(): SessionState {
     stop,
     typing,
     openWorker,
+    setVoice,
     focusTerminal,
     setOption,
     fork,
