@@ -32,6 +32,9 @@ enum ExplorerFollowAgent {
         }
     }
 
+    /// Call when a person sends the agent a prompt.
+    static func turnStarted(workspaceId: UUID, agentPanelId: UUID?, state: ExplorerColumnState) {}
+
     /// The workspace's list, kept even when its tab is closed so reopening it
     /// shows everything the agent has changed so far.
     private static func changesModel(for workspace: Workspace, state: ExplorerColumnState) -> AgentChangesModel {

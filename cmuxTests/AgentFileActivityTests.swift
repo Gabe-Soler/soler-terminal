@@ -59,6 +59,21 @@ struct AgentFileActivityTests {
         #expect(activity.touch(for: "/repo/src", isDirectory: true, workspaceId: workspace, now: later) == nil)
     }
 
+    @Test("Edited files stay findable by name after their marks expire, newest first")
+    func editedPathsOutliveMarks() {
+        var activity = AgentFileActivity()
+        let workspace = UUID()
+        let start = Date(timeIntervalSince1970: 1_000)
+        activity.record(paths: ["/repo/a", "/repo/b"], agent: "Claude", workspaceId: workspace, at: start)
+        let later = start.addingTimeInterval(AgentFileActivity.lifetime + 1)
+        activity.record(paths: ["/repo/a"], agent: "Claude", workspaceId: workspace, at: later)
+        #expect(activity.editedPaths(workspaceId: workspace) == ["/repo/a", "/repo/b"])
+        #expect(activity.editedPaths(workspaceId: UUID()).isEmpty)
+        let many = (0...AgentFileActivity.maximumFilesPerWorkspace).map { "/repo/f\($0)" }
+        activity.record(paths: many, agent: "Claude", workspaceId: workspace, at: later)
+        #expect(activity.editedPaths(workspaceId: workspace).count == AgentFileActivity.maximumFilesPerWorkspace)
+    }
+
     @Test("Each workspace keeps only its newest files")
     func boundedPerWorkspace() {
         var activity = AgentFileActivity()

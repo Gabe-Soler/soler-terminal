@@ -2163,6 +2163,7 @@
 		226E480FBE9778321789F4DE /* ExplorerColumnStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4200027F3A5A628912110BFC /* ExplorerColumnStateTests.swift */; };
 		357B5D434366BB87F57450CA /* ExplorerFileOpenCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974BDF09998876118F28E212 /* ExplorerFileOpenCoordinator.swift */; };
 		E31E5E7C6D9088D684BC13E3 /* ExplorerFollowAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E45C959941C5038D64E6C37 /* ExplorerFollowAgent.swift */; };
+		A3962F45297343FE6194978E /* ExplorerFollowAgentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF29BCAC640D82B75D947F7 /* ExplorerFollowAgentTests.swift */; };
 		E4C001000000000000000001 /* ExtensionSidebarWorkspaceRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C001000000000000000002 /* ExtensionSidebarWorkspaceRowView.swift */; };
 		E4C001000000000000000003 /* ExtensionWorktreePrototype.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4C001000000000000000004 /* ExtensionWorktreePrototype.swift */; };
 		E50320010000000000000001 /* ExtensionWorktreeSpawnArgsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50320010000000000000002 /* ExtensionWorktreeSpawnArgsTests.swift */; };
@@ -6905,6 +6906,7 @@
 		4200027F3A5A628912110BFC /* ExplorerColumnStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExplorerColumnStateTests.swift"; sourceTree = "<group>"; };
 		974BDF09998876118F28E212 /* ExplorerFileOpenCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerColumn/ExplorerFileOpenCoordinator.swift; sourceTree = "<group>"; };
 		3E45C959941C5038D64E6C37 /* ExplorerFollowAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerColumn/ExplorerFollowAgent.swift; sourceTree = "<group>"; };
+		6DF29BCAC640D82B75D947F7 /* ExplorerFollowAgentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExplorerFollowAgentTests.swift"; sourceTree = "<group>"; };
 		E4C001000000000000000002 /* ExtensionSidebarWorkspaceRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSidebarWorkspaceRowView.swift; sourceTree = "<group>"; };
 		E4C001000000000000000004 /* ExtensionWorktreePrototype.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionWorktreePrototype.swift; sourceTree = "<group>"; };
 		E50320010000000000000002 /* ExtensionWorktreeSpawnArgsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionWorktreeSpawnArgsTests.swift; sourceTree = "<group>"; };
@@ -14452,6 +14454,7 @@
 				786052684869BF4331CE5B03 /* AgentChangeListTests.swift */,
 				2BE0C6DF4E93D73316518C27 /* MarkdownClickToEditTests.swift */,
 				D9AF3DA2567A64200AEE10EE /* WorkspaceSidePaneTests.swift */,
+				6DF29BCAC640D82B75D947F7 /* ExplorerFollowAgentTests.swift */,
 			);
 			path = cmuxTests;
 			sourceTree = "<group>";
@@ -19144,6 +19147,7 @@
 				D3622100A1B2C3D4E5F60718 /* EditableTextViewArrowKeyForwardingTests.swift in Sources */,
 				DA3DCBDE094DF34AA5CF264F /* ExitingProcessCensusReader.swift in Sources */,
 				226E480FBE9778321789F4DE /* ExplorerColumnStateTests.swift in Sources */,
+				A3962F45297343FE6194978E /* ExplorerFollowAgentTests.swift in Sources */,
 				E50320010000000000000001 /* ExtensionWorktreeSpawnArgsTests.swift in Sources */,
 				C0A716900000000000000002 /* ExternalApplicationWindowTrackerTests.swift in Sources */,
 				C0A717100000000000000002 /* ExternalWindowSamplingServiceTests.swift in Sources */,

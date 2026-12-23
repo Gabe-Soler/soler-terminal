@@ -20,6 +20,10 @@ struct AgentFileActivity {
     private var filesByWorkspace: [UUID: [String: Touch]] = [:]
     private var foldersByWorkspace: [UUID: [String: Date]] = [:]
 
+    /// Every file edited here, newest first, kept after its mark expires so a
+    /// name printed earlier in a chat still opens.
+    func editedPaths(workspaceId: UUID) -> [String] { [] }
+
     mutating func record(paths: [String], agent: String, workspaceId: UUID, at now: Date) {
         guard !paths.isEmpty else { return }
         var files = filesByWorkspace[workspaceId] ?? [:]
