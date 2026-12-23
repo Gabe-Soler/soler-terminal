@@ -44,21 +44,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .s-js-only { display: none !important; } .s-js .s-js-only { display: inline-flex !important; }
 @media (max-width: 767px) { .s-code pre { padding: 64px 20px 20px; } .g-table th, .g-table td { white-space: normal; } }
 
-/* Command Mode: points on the left, a drawn chat on the right */
+/* Command Mode: the demo, then what it shows */
 .s-beta { vertical-align: middle; margin-left: 6px; letter-spacing: 0; }
-.s-cmd { align-items: start; row-gap: var(--g-space-8); }
-.s-points > div { padding-block: var(--g-space-5); border-top: 1px solid var(--g-outline-variant); }
-.s-points > div:last-child { padding-bottom: 0; }
+.s-video { display: block; width: 100%; height: auto; border-radius: var(--g-r-lg); background: #0b0b10; }
+.s-points { margin-top: var(--g-space-8); }
 .s-points p { margin-top: var(--g-space-2); color: var(--g-on-surface-variant); }
-.s-chat { font-size: 14.5px; }
-.s-chat > * { padding: 20px 24px; }
-.s-workers { display: grid; gap: 8px; border-bottom: 1px solid var(--g-outline-variant); }
-.s-workers .s-label { margin: 0; }
-.s-workers .s-row { overflow: hidden; } .s-workers .s-row span { margin-left: auto; padding-left: 12px; } .s-workers .s-dot { margin: 0 4px 0 0; }
-.s-idle { background: var(--g-success-strong); } .s-needs { background: var(--g-warning-strong); } .s-workers .s-needs-text { color: var(--g-warning-strong); }
-.s-talk { display: grid; gap: 14px; color: var(--g-on-surface); }
-.s-talk p { margin: 0; max-width: 46ch; }
-.s-me { justify-self: end; padding: 8px 16px; border-radius: 20px; background: var(--g-container-higher); }
-.s-voice { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--g-outline-variant); }
-.s-voice .g-icon { font-size: 20px; color: var(--g-success-strong); } .s-voice b { margin-right: auto; }
-.s-key { padding: 4px 12px; border-radius: 99px; background: var(--g-container-higher); white-space: nowrap; }
