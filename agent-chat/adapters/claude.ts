@@ -92,6 +92,8 @@ interface ClaudeState {
   commands: CommandEntry[];
   activeTurns: number;
   activeGenerations: Array<number | undefined>;
+  /** The user stopped the turn, which Claude Code then reports as failed. */
+  stopping?: boolean;
 }
 
 export const claudeAdapter: Adapter = {
@@ -118,8 +120,9 @@ export const claudeAdapter: Adapter = {
     sess.setStatus("running");
   },
   stop(sess) {
-    const proc = state(sess).proc;
-    if (!proc || proc.exitCode !== null || proc.killed) return;
+    const st = state(sess);
+    if (!st.proc || st.proc.exitCode !== null || st.proc.killed) return;
+    st.stopping = st.activeTurns > 0;
     control(sess, "interrupt").catch((err) => {
       sess.emit({ kind: "error", message: truncate(String(err), 200) });
     });
@@ -833,9 +836,11 @@ function handleLine(sess: SessionCtx, line: string) {
         ev.duration_ms != null ? `${(ev.duration_ms / 1000).toFixed(1)}s` : null,
         ev.num_turns != null ? `${ev.num_turns} turn${ev.num_turns === 1 ? "" : "s"}` : null,
       ].filter(Boolean).join(" · ");
-      if (ev.is_error) {
+      const st = state(sess);
+      if (ev.is_error && !(st.stopping && ev.subtype === "error_during_execution")) {
         sess.emit({ kind: "error", message: truncate(String(ev.result ?? ev.subtype), 400) });
       }
+      st.stopping = false;
       if (finishTurn(sess, stats) === 0) sess.setStatus("idle");
       break;
     }
