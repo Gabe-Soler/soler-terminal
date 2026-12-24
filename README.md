@@ -30,7 +30,7 @@ Everything in cmux still works. Soler adds the following:
 
 Press **⌃⌘J** and ask for what you want, like "fix the typo in the website's readme". The chat finds the project, starts a Claude Code worker in its own workspace and tells you when it's done.
 
-[![Three pages built side by side by voice. Click to watch the demo.](site/demo.jpg)](https://gabe-soler.github.io/soler-terminal/#command-mode)
+[![Three pages built side by side by voice. Click to watch the demo.](site/demo.jpg)](https://terminal.gabrielsoler.ca/#command-mode)
 
 - **Several projects at once.** Each worker is listed at the top of the chat as Working, Needs you, Idle or Exited. Click one to go to its pane.
 - **It comes to you.** It says when a worker finishes, has a question or stops, without being asked.
