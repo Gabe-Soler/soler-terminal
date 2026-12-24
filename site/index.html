@@ -19,8 +19,10 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="soler.css">
+<link rel="stylesheet" href="hero.css?v=4">
 <script>document.documentElement.classList.add('s-js')</script>
 <script defer src="behavior.js"></script>
+<script defer src="hero.js?v=4"></script>
 </head>
 <body class="g-page">
 <a class="g-btn g-btn--primary g-btn--compact s-skip" href="#main">Skip to main content</a>
@@ -34,10 +36,20 @@
 </header>
 <nav class="g-drawer" id="menu" aria-label="Menu"><a class="g-drawer__link" href="#features">Features <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#command-mode">Command Mode <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#install">Install <span class="g-icon" aria-hidden="true">chevron_right</span></a><a class="g-drawer__link" href="#privacy">Privacy <span class="g-icon" aria-hidden="true">chevron_right</span></a><div class="g-actions g-mt-4"><a class="g-btn g-btn--outlined" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div></nav>
 <main class="g-main g-main--under-header" id="main">
-  <section class="g-cover s-cover" data-g-theme="dark">
-    <img class="g-cover__media" src="saturn.jpg" alt="" width="1250" height="1250" fetchpriority="high">
-    <div class="g-cover__body"><h1 class="g-cover__title">Keep your agents in orbit</h1></div>
-    <div class="g-cover__actions"><a class="g-btn g-btn--primary" href="#install">Install Soler</a><a class="g-btn g-btn--glass" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div>
+  <section class="h-hero" data-g-theme="dark">
+    <div class="h-top">
+      <h1 class="h-title" data-hero-title>Keep your agents in orbit</h1>
+      <div class="h-actions"><a class="g-btn g-btn--primary" href="#install">Install Soler</a><a class="g-btn g-btn--glass" href="https://github.com/Gabe-Soler/soler-terminal">View on GitHub</a></div>
+    </div>
+    <p class="h-sr">Animated illustration of Command Mode, 34 seconds. It plays silently; the “Play with sound” button restarts it with music and no speech. Someone asks for three things in one breath: fix the phone menu on a bakery website, add a flying Tesla to a car game, and put new projects on a personal site. Each request becomes a worker in its own project, and the chat replies, “On it. Three projects, three workers.” Inside the car game, the explorer marks files as they are edited, a live diff fills in beside the terminal, and the car takes off. The bakery menu is fixed. Then Soler asks, “Your personal site’s ready. Want me to publish it? It goes live straight away.” The answer is, “Yes, publish it.” In the closing shot, the three finished projects circle Saturn along its ring, passing behind the planet and in front of it, with the words “Keep your agents in orbit.”</p>
+    <div class="h-frame"><div class="h-stage" data-hero aria-hidden="true"></div><noscript><img class="h-still" src="saturn.jpg" alt="" width="1250" height="1250"></noscript></div>
+    <div class="h-foot">
+      <p>Command Mode <span class="g-badge g-badge--sm">Beta</span> Illustrated and sped up. <a href="#command-mode">Watch the full demo</a></p>
+      <div class="h-controls">
+        <button class="g-btn g-btn--glass g-btn--compact" type="button" data-hero-sound><span class="g-icon" aria-hidden="true">volume_up</span><span>Play with sound</span></button>
+        <button class="g-btn g-btn--glass g-btn--icon g-btn--compact" type="button" data-hero-toggle aria-label="Pause animation"><span class="g-icon" aria-hidden="true">pause</span></button>
+      </div>
+    </div>
   </section>
 
   <section class="g-section" aria-label="The app">
